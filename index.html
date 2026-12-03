@@ -8,7 +8,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>سنام للمقاولات</title>
-<script>(function(){try{var w=Math.min(screen.width,screen.height),c=matchMedia("(pointer:coarse)").matches;if(matchMedia("(max-width:900px)").matches||(c&&w<=820))document.documentElement.classList.add("phone")}catch(e){}})()</script>
+<script>(function(){try{var d=document.documentElement,c=matchMedia("(pointer:coarse)").matches,w=Math.min(screen.width,screen.height);
+  if(matchMedia("(max-width:900px)").matches||(c&&w<=820))d.classList.add("phone");
+  function fit(){var m=document.querySelector('meta[name=viewport]');if(!m)return;var sw=screen.width;if(c&&sw<720){m.setAttribute("content","width=720,viewport-fit=cover");d.classList.add("scaled")}else{m.setAttribute("content","width=device-width,initial-scale=1,viewport-fit=cover");d.classList.remove("scaled")}}
+  fit();addEventListener("orientationchange",function(){setTimeout(fit,200)})}catch(e){}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
@@ -544,6 +547,54 @@ html.phone .tbl-wrap{max-width:100%}
 html.phone .kd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}html.phone .kd-k{padding:12px 12px 0}html.phone .kd-v{font-size:18px}html.phone .kd-spark{width:calc(100% + 24px);margin:4px -12px 0}
 html.phone .kd-f{grid-template-columns:1fr 1fr}html.phone .kd-f label:first-child{grid-column:1/-1}html.phone .kd-row{grid-template-columns:minmax(0,1fr)}html.phone .kd-c2,html.phone .kd-c1{grid-column:auto}
 html.phone .kd-l{font-size:13px}html.phone .kd-kh .kpi-ic{width:30px;height:30px}
+/* v24: crusher-style shell on phones. The page is laid out 720px wide and scaled to the screen, so the side tabs keep icon + name in one row */
+html.phone.scaled body{font-size:15px}
+html.phone.scaled .rail{width:170px!important;padding:12px 10px 14px!important}
+html.phone.scaled .main{margin-right:170px!important;max-width:calc(100vw - 170px)}
+html.phone.scaled .brand{justify-content:center;flex-direction:column;padding:4px 0 12px}
+html.phone.scaled .logo{width:64px;height:64px}
+html.phone.scaled .nav-group{display:none}
+html.phone.scaled .nav{gap:3px}
+html.phone.scaled .nav button{flex-direction:row;gap:9px;padding:9px 10px;text-align:right;font-size:14px;line-height:1.3}
+html.phone.scaled .nav button svg.i{width:20px;height:20px;flex:none}
+html.phone.scaled .kd-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.phone.scaled .kd-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.phone.scaled .kd-c2{grid-column:span 2}html.phone.scaled .kd-c1{grid-column:span 1}
+html.phone.scaled .kd-row.kd-full>.card{grid-column:1/-1}
+html.phone.scaled .kd-f{grid-template-columns:2fr 1fr 1fr}html.phone.scaled .kd-f label:first-child{grid-column:auto}
+html.phone.scaled .kd-line text{font-size:13px}
+/* dark dashboard in Sanam purples */
+.kd-dark{--bg:#1d1422;--card:#291c2e;--line:#3e2c44;--fg:#f4ecf3;--fg-2:#e7d9e4;--muted:#b9a5b6;--shadow:0 6px 18px rgba(0,0,0,.35);background:var(--bg);color:var(--fg)}
+body.kd-on{background:#1d1422}
+body.kd-on .main{background:#1d1422}
+.kd-dark .card{background:linear-gradient(180deg,#2d1f33,#261a2b);border-color:#3e2c44}
+.kd-dark .card-h{border-color:#3e2c44}.kd-dark h2,.kd-dark b{color:var(--fg)}
+.kd-dark .btn:not(.primary):not(.gold){background:#33243a;border-color:#4a3651;color:var(--fg)}
+.kd-dark .chip{background:#33243a;border-color:#4a3651;color:var(--fg-2)}.kd-dark .chip[aria-pressed="true"]{background:#9d6b92;border-color:#9d6b92;color:#fff}
+.kd-dark .kd-per{background:#22172a;border-color:#3e2c44}.kd-dark .kd-per button{color:var(--fg-2)}.kd-dark .kd-per button[aria-pressed="true"]{background:linear-gradient(180deg,#b07aa4,#8c5f80);color:#fff}
+.kd-dark .kd-f select,.kd-dark .kd-f input{background:#22172a;border-color:#4a3651;color:var(--fg);color-scheme:dark}
+.kd-dark .kd-k{position:relative}
+.kd-dark .kpi-ic{background:rgba(255,255,255,.08)!important}
+.kd-dark .kpi-ic.t-violet{color:#d3a6e8}.kd-dark .kpi-ic.t-amber{color:#f2c25e}.kd-dark .kpi-ic.t-green{color:#5fd3b0}.kd-dark .kpi-ic.t-blue{color:#8fb8ff}.kd-dark .kpi-ic.t-red{color:#ff8fa3}.kd-dark .kpi-ic.t-pink{color:#f29ac6}
+.kd-dark .num.neg{color:#ff8fa3}
+.kd-dark .kd-d.good,.kd-dark .kd-d.up{background:rgba(95,211,176,.15);color:#5fd3b0}.kd-dark .kd-d.bad{background:rgba(255,143,163,.15);color:#ff8fa3}
+.kd-dark .kd-leg>div,.kd-dark .kd-n,.kd-dark .kd-bar{background:#22172a}
+.kd-dark .kd-n.top0{background:#f2c25e;color:#1d1422}.kd-dark .kd-n.top1{background:#cfc3d2;color:#1d1422}.kd-dark .kd-n.top2{background:#e9a273;color:#1d1422}
+.kd-dark .kd-line text{fill:#b9a5b6}.kd-dark .kd-line .grid-l{stroke:#3e2c44}
+.kd-dark .step{background:#22172a;border-color:#3e2c44}
+.kd-filt{padding:12px 16px;margin-bottom:14px}.kd-filt .kd-f{margin-top:0;grid-template-columns:repeat(5,minmax(0,1fr))}
+html.phone.scaled .kd-filt .kd-f,html.phone .kd-filt .kd-f{grid-template-columns:repeat(3,minmax(0,1fr))}html.phone .kd-filt .kd-f label:first-child{grid-column:auto}
+@media (max-width:700px){.kd-filt .kd-f{grid-template-columns:1fr 1fr}}
+.kd-full{grid-template-columns:minmax(0,1fr)!important}.kd-full>.card{grid-column:1/-1}
+.kd-half{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (max-width:560px){html:not(.scaled) .kd-half{grid-template-columns:minmax(0,1fr)!important}}
+.kd-items>div{display:grid;grid-template-columns:12px auto 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.kd-items i{width:10px;height:10px;border-radius:3px}.kd-items small{color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kd-items .num{font-weight:800}
+.kd-dark .kpi-ic.t-pink{background:rgba(242,154,198,.12)!important}
+.kd-dark .banner,.kd-dark .bk-banner{color:#2b1d06}.kd-dark .banner b,.kd-dark .bk-banner b{color:#2b1d06}
+html.phone .kd-per button{padding:7px 6px;font-size:13px}html.phone .kd-head .btn{padding:7px 10px;font-size:13px}
+.kd-split{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;margin-bottom:10px}.kd-split i{display:block;height:100%}
+
 
 </style>
 </head>
@@ -966,54 +1017,60 @@ function donut(parts,total,center,sub){const R=60,C=2*Math.PI*R;let off=0,arcs="
   return `<div class="kd-donut"><svg viewBox="0 0 160 160" aria-hidden="true"><circle r="${R}" cx="80" cy="80" fill="none" stroke="var(--line)" stroke-width="20"/>${arcs}</svg><div class="kd-dc"><b>${center}</b><small>${sub}</small></div></div>`}
 function rankList(rows,color,unit){const max=Math.max(...rows.map(r=>r.v),1);return rows.length?`<div class="kd-rank">${rows.map((r,i)=>`<div class="kd-ri"><span class="kd-n ${i<3?"top"+i:""}">${i+1}</span><div class="kd-rb"><div class="kd-rt"><b>${esc(r.name)}</b><small>${r.sub||""}</small><span class="num">${money(r.v)}</span></div><div class="kd-bar"><i style="width:${Math.max(2,r.v/max*100)}%;background:${color}"></i></div></div></div>`).join("")}</div>`:`<div class="muted" style="padding:10px 0">مفيش حاجة في الفترة دي</div>`}
 function viewDash(){
-  const d=S.data,pf=S.f.dashProject;const[a,b]=dashRange();const len=dayDiff(a,b)+1;const pa=addD(a,-len),pb=addD(a,-1);
-  const inP=(t,x,y)=>(t.date||"")>=x&&(t.date||"")<=y&&(!pf||t.projectId===pf);
+  const d=S.data,pf=S.f.dashProject,cl=S.f.dClient||"",pay=S.f.dPay||"";const[a,b]=dashRange();const len=dayDiff(a,b)+1;const pa=addD(a,-len),pb=addD(a,-1);
+  const ok=t=>(!pf||t.projectId===pf)&&(!cl||!["statement","collection"].includes(t.kind)||t.partyId===cl)&&(!pay||t.kind!=="invoice"||(pay==="cash")===(t.pay==="cash"));
+  const inP=(t,x,y)=>(t.date||"")>=x&&(t.date||"")<=y&&ok(t);
   const tx=d.txns.filter(t=>inP(t,a,b)),ptx=d.txns.filter(t=>inP(t,pa,pb));const s=sums(tx),p=sums(ptx);
-  const bal=accountBalances();const cash=Object.values(bal).reduce((x,y)=>x+y,0);
-  const recv=d.parties.filter(x=>x.kind==="client").reduce((t,x)=>t+Math.max(0,partyBalance(x.id)),0),pay=d.parties.filter(x=>x.kind!=="client").reduce((t,x)=>t+Math.max(0,partyBalance(x.id)),0);
   const bs=buckets(a,b),pbs=bs.map(x=>({from:addD(x.from,-len),to:addD(x.to,-len)}));
-  const tr=S.f.dashTrend||"cost";const TF={rev:[fRev,"المستخلصات","#714b67"],col:[fCol,"التحصيلات","#a0729a"],cost:[fCost,"التكاليف","#c08a2e"]}[tr];
+  const tr=S.f.dashTrend||"rev";const TF={rev:[fRev,"المستخلصات","#c58fd6"],col:[fCol,"التحصيلات","#5fd3b0"],cost:[fCost,"التكاليف","#f2c25e"]}[tr];
   const cur=series(tx,bs,TF[0]),prv=series(ptx,pbs,TF[0]);
   const st=[d.accounts.length>0,d.projects.length>0,d.parties.length>0,d.txns.length>0];const empty=!d.projects.length&&!d.txns.length&&!S.demo;
   const onboarding=empty?`<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>ابدأ في ٤ خطوات</h2><span class="sub">وكل الأرقام اللي تحت هتتحسب لوحدها</span></div><div class="card-b"><div class="steps">
      ${[["الخزن والبنوك","ضيف الخزنة ورصيدها الافتتاحي","accounts"],["المشاريع","ضيف مشاريعك وقيمة كل عقد","projects"],["الجهات","الموردين والعملاء ومقاولين الباطن","parties"],["أول حركة","فاتورة، مصروف، أو مستخلص","daily"]].map((x,i)=>`<div class="step ${st[i]?"done":""}"><span class="n">${st[i]?I("check"):i+1}</span><b>${x[0]}</b><span class="muted">${x[1]}</span>${i<3?`<button class="btn small" data-add="${x[2]}">${I("plus")}إضافة</button>`:`<button class="btn small" data-view="daily">التسجيل اليومي</button>`}</div>`).join("")}
      </div><div class="row" style="margin-top:14px"><button class="btn gold" data-act="demo">${I("sparkle")}اتفرج على البرنامج ببيانات تجريبية</button></div></div></div>`:"";
-  const parts=[[s.mat,"خامات وتوريدات","#714b67"],[s.exp,"مصروفات تشغيل","#c08a2e"],[s.sub,"مقاولين باطن","#a0729a"],[s.sal,"مرتبات","#e2c48a"]];
-  const projRows=d.projects.filter(x=>!pf||x.id===pf).map(x=>{const q=sums(tx.filter(t=>t.projectId===x.id));return{name:x.name,v:q.cost,sub:`مستخلصات ${money(q.rev)} · ربح ${money(q.profit)}`}}).filter(r=>r.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
+  // purchases split cash / credit (the crusher app's cash / credit sales)
+  const inv=tx.filter(t=>t.kind==="invoice"),cash=inv.filter(t=>t.pay==="cash").reduce((q,t)=>q+txAmount(t),0),credit=s.mat-cash;
+  const days=new Set(tx.map(t=>t.date)).size;
+  const outCash=tx.reduce((q,t)=>q+(t.accountId&&(["expense","payment","salary","advance"].includes(t.kind)||(t.kind==="invoice"&&t.pay==="cash"))?txAmount(t):0),0);
+  const fOut=t=>t.accountId&&(["expense","payment","salary","advance"].includes(t.kind)||(t.kind==="invoice"&&t.pay==="cash"))?txAmount(t):0;
+  const pOut=ptx.reduce((q,t)=>q+fOut(t),0);
+  const clients=d.parties.filter(x=>x.kind==="client"&&(!cl||x.id===cl)).map(x=>{const q=tx.filter(t=>t.partyId===x.id&&t.kind==="statement");return{name:x.name,v:q.reduce((z,t)=>z+txAmount(t),0),sub:q.length+" مستخلص · محصّل "+short(tx.filter(t=>t.partyId===x.id&&t.kind==="collection").reduce((z,t)=>z+txAmount(t),0))}}).filter(r=>r.v>0).sort((x,y)=>y.v-x.v).slice(0,6);
   const cat={};tx.forEach(t=>{const c=costOf(t);if(!c)return;const k=t.kind==="expense"?(t.category||"أخرى"):t.kind==="invoice"?"خامات وتوريدات":t.kind==="subwork"?"مقاولين باطن":"مرتبات";cat[k]=(cat[k]||0)+c});
   const catRows=Object.entries(cat).map(([k,v])=>({name:k,v})).sort((x,y)=>y.v-x.v).slice(0,6);
-  const items={};tx.filter(t=>t.kind==="invoice").forEach(t=>(t.lines||[]).forEach(l=>{const k=(l.name||"صنف").trim();const o=items[k]||(items[k]={v:0,q:0,u:l.unit||""});o.v+=N(l.qty)*N(l.price);o.q+=N(l.qty)}));
-  const itemRows=Object.entries(items).map(([k,o])=>({name:k,v:o.v,sub:money(o.q)+" "+esc(o.u)})).sort((x,y)=>y.v-x.v).slice(0,5);
-  const supRows=d.parties.filter(x=>x.kind!=="client").map(x=>({name:x.name,v:tx.filter(t=>t.partyId===x.id&&(t.kind==="invoice"||t.kind==="subwork")).reduce((q,t)=>q+txAmount(t),0),sub:PARTY_KINDS[x.kind]})).filter(r=>r.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
+  const items={};inv.forEach(t=>(t.lines||[]).forEach(l=>{const k=(l.name||"صنف").trim();const o=items[k]||(items[k]={v:0,q:0,u:l.unit||"",n:0});o.v+=N(l.qty)*N(l.price);o.q+=N(l.qty);o.n++}));
+  const IC4=["#c58fd6","#f2c25e","#5fd3b0","#8fb8ff","#f29ac6","#e9a273"];
+  const itemRows=Object.entries(items).map(([k,o])=>({name:k,...o})).sort((x,y)=>y.v-x.v).slice(0,6);const itT=itemRows.reduce((q,r)=>q+r.v,0)||1;
   const per=PERIODS.find(([k])=>{const[x,y]=periodRange(k);return x===a&&y===b});
+  const opts=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(([k,l])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(l)}</option>`).join("");
   return banner()+(PERM.admin?pendingCard():"")+onboarding+
-  `<div class="card kd-head"><div class="kd-ht"><div><h2><i class="kd-dot"></i>لوحة متابعة ${pf?esc(nameOf("projects",pf)):"المشاريع"}</h2><small>من ${fmtDate(a)} إلى ${fmtDate(b)}</small></div><div class="row" style="gap:8px">${addBtn("txns","مصروف","expense","")}${addBtn("txns","فاتورة توريد","invoice")}</div></div>
-   <div class="kd-per">${PERIODS.map(([k,l])=>`<button data-act="dper" data-p="${k}" aria-pressed="${per&&per[0]===k}">${l}</button>`).join("")}</div>
-   <div class="kd-f">${projSelect("f-dashProject",pf,"كل المشاريع")}<label>من<input type="date" id="f-dFrom" value="${esc(a)}"></label><label>إلى<input type="date" id="f-dTo" value="${esc(b)}"></label></div></div>
+  `<div class="card kd-head"><div class="kd-ht"><div><h2><i class="kd-dot"></i>لوحة متابعة ${pf?esc(nameOf("projects",pf)):"المقاولات"}</h2><small>من ${fmtDate(a)} إلى ${fmtDate(b)}</small></div><div class="row" style="gap:8px">${addBtn("txns","مصروف","expense","")}${addBtn("txns","فاتورة توريد","invoice")}</div></div>
+   <div class="kd-per">${PERIODS.map(([k,l])=>`<button data-act="dper" data-p="${k}" aria-pressed="${per&&per[0]===k}">${l}</button>`).join("")}</div></div>
+  <div class="card kd-filt"><div class="kd-f">
+    <label>المشروع<select id="f-dashProject">${opts(sortByName(d.projects).map(x=>[x.id,x.name]),pf,"كل المشاريع")}</select></label>
+    <label>العميل<select id="f-dClient">${opts(sortByName(d.parties.filter(x=>x.kind==="client")).map(x=>[x.id,x.name]),cl,"كل العملاء")}</select></label>
+    <label>نوع الدفع<select id="f-dPay">${opts([["cash","نقدي"],["credit","آجل"]],pay,"نقدي وآجل")}</select></label>
+    <label>من<input type="date" id="f-dFrom" value="${esc(a)}"></label><label>إلى<input type="date" id="f-dTo" value="${esc(b)}"></label></div></div>
   <div class="kd-grid">
-   ${kcard("statement","t-violet","المستخلصات (الإيرادات)",s.rev,s.nStmt+" مستخلص",delta(s.rev,p.rev,1),series(tx,bs,fRev),"#714b67")}
-   ${kcard("in","t-violet","التحصيلات",s.col,"فلوس دخلت الخزنة",delta(s.col,p.col,1),series(tx,bs,fCol),"#a0729a")}
-   ${kcard("truck","t-amber","إجمالي التكاليف",s.cost,"خامات ومصروفات وباطن ومرتبات",delta(s.cost,p.cost,0),series(tx,bs,fCost),"#c08a2e")}
-   ${kcard("income","t-violet","صافي الربح",s.profit,s.rev?"هامش "+Math.round(s.profit/s.rev*100)+"%":"إيرادات ناقص تكاليف",delta(s.profit,p.profit,1),series(tx,bs,fProfit),"#5e3d56")}
-   ${kcard("accounts","t-violet","رصيد الخزن والبنوك",cash,"في "+d.accounts.length+" خزنة وبنك (دلوقتي)","",series(d.txns.filter(t=>inP(t,a,b)),bs,t=>fCol(t)-(t.kind==="collection"?0:(["expense","payment","salary","advance"].includes(t.kind)||(t.kind==="invoice"&&t.pay==="cash")?txAmount(t):0))).reduce((acc,v,i,arr)=>{acc.push((acc[i-1]||0)+v);return acc},[]),"#714b67")}
-   ${kcard("parties","t-amber","مستحق لنا عند العملاء",recv,"علينا للموردين والمقاولين "+money(pay),"",series(tx,bs,fRev),"#b0607f")}
+   ${kcard("statement","t-green","صافي المستخلصات",s.rev,"محصّل "+short(s.col)+" من العملاء",delta(s.rev,p.rev,1),series(tx,bs,fRev),"#5fd3b0")}
+   ${kcard("cart","t-blue","المشتريات (خامات)",s.mat,"آجل "+short(credit)+" · نقدي "+short(cash),delta(s.mat,p.mat,0),series(tx,bs,t=>t.kind==="invoice"?txAmount(t):0),"#8fb8ff")}
+   ${kcard("income","t-amber","صافي الربح",s.profit,s.rev?"هامش "+Math.round(s.profit/s.rev*100)+"% من المستخلصات":"مستخلصات ناقص تكاليف",delta(s.profit,p.profit,1),series(tx,bs,fProfit),"#f2c25e")}
+   ${kcard("daily","t-violet","عدد الحركات",s.n,"في "+days+" يوم شغل",delta(s.n,p.n,1),series(tx,bs,()=>1),"#c58fd6").replace(/<span class="cur">ج.م<\/span>/,"")}
+   ${kcard("in","t-pink","التحصيلات",s.col,"فلوس دخلت الخزنة",delta(s.col,p.col,1),series(tx,bs,fCol),"#f29ac6")}
+   ${kcard("cash","t-red","المصروفات",outCash,"المدفوع من الخزن والبنوك",delta(outCash,pOut,0),series(tx,bs,fOut),"#ff8fa3")}
   </div>
   <div class="kd-row">
    <div class="card kd-c2"><div class="card-h"><h2>اتجاه ${TF[1]}</h2><div class="kd-lg"><span><i style="background:${TF[2]}"></i>الفترة دي</span><span><i class="dash"></i>الفترة اللي قبلها</span></div></div>
-    <div class="card-b"><div class="chips" style="margin-bottom:8px">${[["cost","التكاليف"],["rev","المستخلصات"],["col","التحصيلات"]].map(([k,l])=>`<button class="chip" data-chip="dashTrend" data-v="${k}" aria-pressed="${tr===k}">${l}</button>`).join("")}</div>${lineChart(bs,cur,prv,TF[2])}</div></div>
-   <div class="card kd-c1"><div class="card-h"><h2>توزيع التكاليف</h2></div><div class="card-b">${donut(parts,s.cost||1,short(s.cost),"إجمالي التكاليف")}
-    <div class="kd-leg">${parts.map(x=>`<div><i style="background:${x[2]}"></i><span>${x[1]}</span><small class="num">${s.cost?Math.round(x[0]/s.cost*100):0}%</small><b class="num">${short(x[0])}</b></div>`).join("")}</div></div></div>
+    <div class="card-b"><div class="chips" style="margin-bottom:8px">${[["rev","المستخلصات"],["cost","التكاليف"],["col","التحصيلات"]].map(([k,l])=>`<button class="chip" data-chip="dashTrend" data-v="${k}" aria-pressed="${tr===k}">${l}</button>`).join("")}</div>${lineChart(bs,cur,prv,TF[2])}</div></div>
+   <div class="card kd-c1"><div class="card-h"><h2>المشتريات نقدي وآجل</h2></div><div class="card-b">${donut([[cash,"نقدي","#5fd3b0"],[credit,"آجل","#b07ae0"]],s.mat||1,short(s.mat),"إجمالي المشتريات")}
+    <div class="kd-leg">${[["نقدي",cash,"#5fd3b0"],["آجل",credit,"#b07ae0"]].map(x=>`<div><i style="background:${x[2]}"></i><span>${x[0]}</span><small class="num">${s.mat?(x[1]/s.mat*100).toFixed(1):0}%</small><b class="num">${short(x[1])}</b></div>`).join("")}</div></div></div>
   </div>
-  <div class="kd-row">
-   <div class="card kd-c2"><div class="card-h"><h2>أكبر المشاريع صرفًا</h2><span class="sub">${projRows.length} مشروع</span></div><div class="card-b">${rankList(projRows,"linear-gradient(90deg,#a0729a,#714b67)")}</div></div>
-   <div class="card kd-c1"><div class="card-h"><h2>أعلى بنود المصروفات</h2></div><div class="card-b">${rankList(catRows,"linear-gradient(90deg,#e2b45c,#c08a2e)")}</div></div>
-  </div>
-  <div class="kd-row">
-   <div class="card kd-c1"><div class="card-h"><h2>أكتر الخامات المشتراة</h2></div><div class="card-b">${rankList(itemRows,"#5e3d56")}</div></div>
-   <div class="card kd-c1"><div class="card-h"><h2>أكبر الموردين والمقاولين</h2></div><div class="card-b">${rankList(supRows,"#a0729a")}</div></div>
+  <div class="kd-row kd-full"><div class="card"><div class="card-h"><h2>أكبر العملاء</h2><span class="sub">${clients.length} عميل</span></div><div class="card-b">${rankList(clients,"linear-gradient(90deg,#c58fd6,#8fb8ff)")}</div></div></div>
+  <div class="kd-row kd-half">
+   <div class="card"><div class="card-h"><h2>المشتريات بالصنف</h2><span class="sub">بالقيمة</span></div><div class="card-b">${itemRows.length?`<div class="kd-split">${itemRows.map((r,i)=>`<i style="width:${r.v/itT*100}%;background:${IC4[i]}" title="${esc(r.name)}"></i>`).join("")}</div>
+     <div class="kd-items">${itemRows.map((r,i)=>`<div><i style="background:${IC4[i]}"></i><b>${esc(r.name)}</b><small>${money(r.q)} ${esc(r.u)} · ${r.n} فاتورة</small><span class="num">${short(r.v)}</span><small class="num">${(r.v/itT*100).toFixed(1)}%</small></div>`).join("")}</div>`:`<div class="muted" style="padding:10px 0">مفيش مشتريات في الفترة دي</div>`}</div></div>
+   <div class="card"><div class="card-h"><h2>أعلى بنود المصروفات</h2></div><div class="card-b">${rankList(catRows,"linear-gradient(90deg,#f2c25e,#ff8fa3)")}</div></div>
   </div>`;
 }
-
 function txDesc(t){
   if(t.kind==="transfer")return `من ${esc(nameOf("accounts",t.accountId))} إلى ${esc(nameOf("accounts",t.toAccountId))}`;
   if(t.kind==="salary")return `<b>${esc(nameOf("employees",t.employeeId))}</b> <span class="muted">· عن ${esc(monthName(t.month))}${N(t.advanceDeduct)?" · خصم سلفة "+money(t.advanceDeduct):""}</span>`;
@@ -1622,7 +1679,7 @@ function render(){
   const fresh=S.lastView!==S.view;S.lastView=S.view;
   if(!viewOk(S.view)){const f=VIEWS.find(v=>viewOk(v.id));if(f&&f.id!==S.view){S.view=f.id;S.hist=[];return render()}}
   const mainEl=$("#main");mainEl.innerHTML=VIEWS.some(v=>viewOk(v.id))?(RENDER[S.view]||viewDash)():emptyBox("users","مفيش شاشات متاحة ليك","كلم مدير البرنامج يديك صلاحيات");
-  mainEl.classList.toggle("anim",fresh);
+  mainEl.classList.toggle("anim",fresh);const dk=S.view==="home"||S.view==="dash";mainEl.classList.toggle("kd-dark",dk);document.body.classList.toggle("kd-on",dk);
   if(fresh){mainEl.querySelectorAll(".tile,.kpi,.quick button,.bar-g path").forEach((el,i)=>el.style.setProperty("--d",Math.min(i,16)));countUp(mainEl)}
   if(aid){const el=document.getElementById(aid);if(el&&el.closest("#main")){el.focus();try{if(selS!=null)el.setSelectionRange(selS,selS)}catch(e){}}}
   labelTables(mainEl);
