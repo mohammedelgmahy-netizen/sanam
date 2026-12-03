@@ -506,7 +506,7 @@ html.phone .tbl-wrap{max-width:100%}
 .kd-head{padding:16px 18px;margin-bottom:14px}
 .kd-ht{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .kd-ht h2{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}.kd-ht small{color:var(--muted);font-weight:600}
-.kd-dot{width:9px;height:9px;border-radius:50%;background:#16a37b;box-shadow:0 0 0 4px rgba(22,163,123,.18);display:inline-block}
+.kd-dot{width:9px;height:9px;border-radius:50%;background:#c08a2e;box-shadow:0 0 0 4px rgba(192,138,46,.2);display:inline-block}
 .kd-per{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
 .kd-per::-webkit-scrollbar{display:none}
 .kd-per button{flex:1 0 auto;border:0;background:none;font:inherit;font-weight:700;font-size:13.5px;color:var(--fg-2);padding:7px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}
@@ -972,13 +972,13 @@ function viewDash(){
   const bal=accountBalances();const cash=Object.values(bal).reduce((x,y)=>x+y,0);
   const recv=d.parties.filter(x=>x.kind==="client").reduce((t,x)=>t+Math.max(0,partyBalance(x.id)),0),pay=d.parties.filter(x=>x.kind!=="client").reduce((t,x)=>t+Math.max(0,partyBalance(x.id)),0);
   const bs=buckets(a,b),pbs=bs.map(x=>({from:addD(x.from,-len),to:addD(x.to,-len)}));
-  const tr=S.f.dashTrend||"cost";const TF={rev:[fRev,"المستخلصات","#5b3fa0"],col:[fCol,"التحصيلات","#16a37b"],cost:[fCost,"التكاليف","#c08a2e"]}[tr];
+  const tr=S.f.dashTrend||"cost";const TF={rev:[fRev,"المستخلصات","#714b67"],col:[fCol,"التحصيلات","#a0729a"],cost:[fCost,"التكاليف","#c08a2e"]}[tr];
   const cur=series(tx,bs,TF[0]),prv=series(ptx,pbs,TF[0]);
   const st=[d.accounts.length>0,d.projects.length>0,d.parties.length>0,d.txns.length>0];const empty=!d.projects.length&&!d.txns.length&&!S.demo;
   const onboarding=empty?`<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>ابدأ في ٤ خطوات</h2><span class="sub">وكل الأرقام اللي تحت هتتحسب لوحدها</span></div><div class="card-b"><div class="steps">
      ${[["الخزن والبنوك","ضيف الخزنة ورصيدها الافتتاحي","accounts"],["المشاريع","ضيف مشاريعك وقيمة كل عقد","projects"],["الجهات","الموردين والعملاء ومقاولين الباطن","parties"],["أول حركة","فاتورة، مصروف، أو مستخلص","daily"]].map((x,i)=>`<div class="step ${st[i]?"done":""}"><span class="n">${st[i]?I("check"):i+1}</span><b>${x[0]}</b><span class="muted">${x[1]}</span>${i<3?`<button class="btn small" data-add="${x[2]}">${I("plus")}إضافة</button>`:`<button class="btn small" data-view="daily">التسجيل اليومي</button>`}</div>`).join("")}
      </div><div class="row" style="margin-top:14px"><button class="btn gold" data-act="demo">${I("sparkle")}اتفرج على البرنامج ببيانات تجريبية</button></div></div></div>`:"";
-  const parts=[[s.mat,"خامات وتوريدات","#5b3fa0"],[s.exp,"مصروفات تشغيل","#c08a2e"],[s.sub,"مقاولين باطن","#1f8fd6"],[s.sal,"مرتبات","#16a37b"]];
+  const parts=[[s.mat,"خامات وتوريدات","#714b67"],[s.exp,"مصروفات تشغيل","#c08a2e"],[s.sub,"مقاولين باطن","#a0729a"],[s.sal,"مرتبات","#e2c48a"]];
   const projRows=d.projects.filter(x=>!pf||x.id===pf).map(x=>{const q=sums(tx.filter(t=>t.projectId===x.id));return{name:x.name,v:q.cost,sub:`مستخلصات ${money(q.rev)} · ربح ${money(q.profit)}`}}).filter(r=>r.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
   const cat={};tx.forEach(t=>{const c=costOf(t);if(!c)return;const k=t.kind==="expense"?(t.category||"أخرى"):t.kind==="invoice"?"خامات وتوريدات":t.kind==="subwork"?"مقاولين باطن":"مرتبات";cat[k]=(cat[k]||0)+c});
   const catRows=Object.entries(cat).map(([k,v])=>({name:k,v})).sort((x,y)=>y.v-x.v).slice(0,6);
@@ -991,12 +991,12 @@ function viewDash(){
    <div class="kd-per">${PERIODS.map(([k,l])=>`<button data-act="dper" data-p="${k}" aria-pressed="${per&&per[0]===k}">${l}</button>`).join("")}</div>
    <div class="kd-f">${projSelect("f-dashProject",pf,"كل المشاريع")}<label>من<input type="date" id="f-dFrom" value="${esc(a)}"></label><label>إلى<input type="date" id="f-dTo" value="${esc(b)}"></label></div></div>
   <div class="kd-grid">
-   ${kcard("statement","t-violet","المستخلصات (الإيرادات)",s.rev,s.nStmt+" مستخلص",delta(s.rev,p.rev,1),series(tx,bs,fRev),"#5b3fa0")}
-   ${kcard("in","t-green","التحصيلات",s.col,"فلوس دخلت الخزنة",delta(s.col,p.col,1),series(tx,bs,fCol),"#16a37b")}
+   ${kcard("statement","t-violet","المستخلصات (الإيرادات)",s.rev,s.nStmt+" مستخلص",delta(s.rev,p.rev,1),series(tx,bs,fRev),"#714b67")}
+   ${kcard("in","t-violet","التحصيلات",s.col,"فلوس دخلت الخزنة",delta(s.col,p.col,1),series(tx,bs,fCol),"#a0729a")}
    ${kcard("truck","t-amber","إجمالي التكاليف",s.cost,"خامات ومصروفات وباطن ومرتبات",delta(s.cost,p.cost,0),series(tx,bs,fCost),"#c08a2e")}
-   ${kcard("income","t-blue","صافي الربح",s.profit,s.rev?"هامش "+Math.round(s.profit/s.rev*100)+"%":"إيرادات ناقص تكاليف",delta(s.profit,p.profit,1),series(tx,bs,fProfit),"#1f8fd6")}
+   ${kcard("income","t-violet","صافي الربح",s.profit,s.rev?"هامش "+Math.round(s.profit/s.rev*100)+"%":"إيرادات ناقص تكاليف",delta(s.profit,p.profit,1),series(tx,bs,fProfit),"#5e3d56")}
    ${kcard("accounts","t-violet","رصيد الخزن والبنوك",cash,"في "+d.accounts.length+" خزنة وبنك (دلوقتي)","",series(d.txns.filter(t=>inP(t,a,b)),bs,t=>fCol(t)-(t.kind==="collection"?0:(["expense","payment","salary","advance"].includes(t.kind)||(t.kind==="invoice"&&t.pay==="cash")?txAmount(t):0))).reduce((acc,v,i,arr)=>{acc.push((acc[i-1]||0)+v);return acc},[]),"#714b67")}
-   ${kcard("parties","t-red","مستحق لنا عند العملاء",recv,"علينا للموردين والمقاولين "+money(pay),"",series(tx,bs,fRev),"#c0392b")}
+   ${kcard("parties","t-amber","مستحق لنا عند العملاء",recv,"علينا للموردين والمقاولين "+money(pay),"",series(tx,bs,fRev),"#b0607f")}
   </div>
   <div class="kd-row">
    <div class="card kd-c2"><div class="card-h"><h2>اتجاه ${TF[1]}</h2><div class="kd-lg"><span><i style="background:${TF[2]}"></i>الفترة دي</span><span><i class="dash"></i>الفترة اللي قبلها</span></div></div>
@@ -1005,12 +1005,12 @@ function viewDash(){
     <div class="kd-leg">${parts.map(x=>`<div><i style="background:${x[2]}"></i><span>${x[1]}</span><small class="num">${s.cost?Math.round(x[0]/s.cost*100):0}%</small><b class="num">${short(x[0])}</b></div>`).join("")}</div></div></div>
   </div>
   <div class="kd-row">
-   <div class="card kd-c2"><div class="card-h"><h2>أكبر المشاريع صرفًا</h2><span class="sub">${projRows.length} مشروع</span></div><div class="card-b">${rankList(projRows,"linear-gradient(90deg,#8c5f80,#5b3fa0)")}</div></div>
-   <div class="card kd-c1"><div class="card-h"><h2>أعلى بنود المصروفات</h2></div><div class="card-b">${rankList(catRows,"linear-gradient(90deg,#f0b23e,#c0392b)")}</div></div>
+   <div class="card kd-c2"><div class="card-h"><h2>أكبر المشاريع صرفًا</h2><span class="sub">${projRows.length} مشروع</span></div><div class="card-b">${rankList(projRows,"linear-gradient(90deg,#a0729a,#714b67)")}</div></div>
+   <div class="card kd-c1"><div class="card-h"><h2>أعلى بنود المصروفات</h2></div><div class="card-b">${rankList(catRows,"linear-gradient(90deg,#e2b45c,#c08a2e)")}</div></div>
   </div>
   <div class="kd-row">
-   <div class="card kd-c1"><div class="card-h"><h2>أكتر الخامات المشتراة</h2></div><div class="card-b">${rankList(itemRows,"#1f8fd6")}</div></div>
-   <div class="card kd-c1"><div class="card-h"><h2>أكبر الموردين والمقاولين</h2></div><div class="card-b">${rankList(supRows,"#16a37b")}</div></div>
+   <div class="card kd-c1"><div class="card-h"><h2>أكتر الخامات المشتراة</h2></div><div class="card-b">${rankList(itemRows,"#5e3d56")}</div></div>
+   <div class="card kd-c1"><div class="card-h"><h2>أكبر الموردين والمقاولين</h2></div><div class="card-b">${rankList(supRows,"#a0729a")}</div></div>
   </div>`;
 }
 
