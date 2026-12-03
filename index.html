@@ -588,11 +588,15 @@ html.phone.scaled .kd-filt .kd-f,html.phone .kd-filt .kd-f{grid-template-columns
 .kd-full{grid-template-columns:minmax(0,1fr)!important}.kd-full>.card{grid-column:1/-1}
 .kd-half{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media (max-width:560px){html:not(.scaled) .kd-half{grid-template-columns:minmax(0,1fr)!important}}
-.kd-items>div{display:grid;grid-template-columns:12px auto 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.kd-items>div{cursor:pointer;display:grid;grid-template-columns:12px auto 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
 .kd-items i{width:10px;height:10px;border-radius:3px}.kd-items small{color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kd-items .num{font-weight:800}
 .kd-dark .kpi-ic.t-pink{background:rgba(242,154,198,.12)!important}
 .kd-dark .banner,.kd-dark .bk-banner{color:#2b1d06}.kd-dark .banner b,.kd-dark .bk-banner b{color:#2b1d06}
 html.phone .kd-per button{padding:7px 6px;font-size:13px}html.phone .kd-head .btn{padding:7px 10px;font-size:13px}
+.kd-k[data-act],.kd-click{cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}.kd-k[data-act]:hover,.kd-click:hover{transform:translateY(-2px)}.kd-k[data-act]:active,.kd-click:active{transform:scale(.98)}
+.kd-click{border-radius:10px;padding:4px;margin:-4px}.kd-click:hover{background:rgba(255,255,255,.04)}
+.kd-chart{position:relative}.kd-chart .tip{position:absolute;z-index:3;background:#120c15;color:#fff;border:1px solid #4a3651;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.6;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.35)}.kd-chart .tip b{display:block}
+.kd-line .kd-hit{cursor:crosshair}
 .kd-split{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;margin-bottom:10px}.kd-split i{display:block;height:100%}
 
 
@@ -1002,7 +1006,7 @@ function spark(vals,color){const W=200,H=44,max=Math.max(...vals.map(Math.abs),1
   return `<svg class="kd-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${line} L${pts[pts.length-1][0]},${H} L${pts[0][0]},${H} Z" fill="url(#${gid})"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`}
 function delta(cur,prev,goodUp){if(!prev&&!cur)return "";if(!prev)return `<span class="kd-d up">جديد</span>`;const p=(cur-prev)/Math.abs(prev)*100;const up=p>=0;const good=goodUp?up:!up;
   return `<span class="kd-d ${good?"good":"bad"}">${up?"▲":"▼"} ${Math.abs(p).toFixed(1)}%</span>`}
-function kcard(ic,tone,label,val,sub,d,vals,color){return `<div class="card kd-k"><div class="kd-kh"><span class="kpi-ic ${tone}">${I(ic)}</span><span class="kd-l">${label}</span></div>
+function kcard(ic,tone,label,val,sub,d,vals,color,go){return `<div class="card kd-k" ${go?`data-act="kd-go" data-go="${go}" role="button" tabindex="0" title="افتح التفاصيل"`:""}><div class="kd-kh"><span class="kpi-ic ${tone}">${I(ic)}</span><span class="kd-l">${label}</span></div>
   <div class="kd-v">${Mc(val,val<0?"neg":"")}</div><div class="kd-s">${d||""}<span>${sub}</span></div>${spark(vals,color)}</div>`}
 function lineChart(bs,cur,prev,color){const W=640,H=230,pl=52,pr=12,pt=14,pb=28;const max=niceMax(Math.max(...cur,...prev,0));const n=bs.length;
   const x=i=>n<2?(W+pl-pr)/2:W-pr-(i/(n-1))*(W-pl-pr),y=v=>pt+(H-pt-pb)*(1-v/max);
@@ -1010,12 +1014,26 @@ function lineChart(bs,cur,prev,color){const W=640,H=230,pl=52,pr=12,pt=14,pb=28;
   const path=vs=>vs.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ");
   const step=Math.max(1,Math.ceil(n/6));let lb="";bs.forEach((b,i)=>{if(i%step===0||i===n-1)lb+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(b.label)}</text>`});
   return `<svg class="kd-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="اتجاه الفترة دي مقارنة باللي قبلها">${g}
-   <path d="${path(prev)}" fill="none" stroke="#98a2b3" stroke-width="2" stroke-dasharray="6 5"/>
-   <path d="${path(cur)} L${x(n-1)},${y(0)} L${x(0)},${y(0)} Z" fill="${color}" opacity=".14"/><path d="${path(cur)}" fill="none" stroke="${color}" stroke-width="2.6"/>${lb}</svg>`}
+   <path d="${path(prev)}" fill="none" stroke="#98a2b3" stroke-width="2" stroke-dasharray="6 5"/><line class="kd-cur" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="currentColor" stroke-opacity=".35" visibility="hidden"/>
+   <path d="${path(cur)} L${x(n-1)},${y(0)} L${x(0)},${y(0)} Z" fill="${color}" opacity=".14"/><path d="${path(cur)}" fill="none" stroke="${color}" stroke-width="2.6"/>${lb}${bs.map((x0,i)=>`<rect class="kd-hit" data-i="${i}" data-x="${x(i)}" x="${x(i)-(W-pl-pr)/Math.max(n-1,1)/2}" y="${pt}" width="${(W-pl-pr)/Math.max(n-1,1)}" height="${H-pt-pb}" fill="transparent"/>`).join("")}</svg>`}
 function donut(parts,total,center,sub){const R=60,C=2*Math.PI*R;let off=0,arcs="";
   parts.filter(p=>p[0]>0).forEach(p=>{const l=p[0]/total*C;arcs+=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${p[2]}" stroke-width="20" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;off+=l});
   return `<div class="kd-donut"><svg viewBox="0 0 160 160" aria-hidden="true"><circle r="${R}" cx="80" cy="80" fill="none" stroke="var(--line)" stroke-width="20"/>${arcs}</svg><div class="kd-dc"><b>${center}</b><small>${sub}</small></div></div>`}
-function rankList(rows,color,unit){const max=Math.max(...rows.map(r=>r.v),1);return rows.length?`<div class="kd-rank">${rows.map((r,i)=>`<div class="kd-ri"><span class="kd-n ${i<3?"top"+i:""}">${i+1}</span><div class="kd-rb"><div class="kd-rt"><b>${esc(r.name)}</b><small>${r.sub||""}</small><span class="num">${money(r.v)}</span></div><div class="kd-bar"><i style="width:${Math.max(2,r.v/max*100)}%;background:${color}"></i></div></div></div>`).join("")}</div>`:`<div class="muted" style="padding:10px 0">مفيش حاجة في الفترة دي</div>`}
+function rankList(rows,color,unit){const max=Math.max(...rows.map(r=>r.v),1);return rows.length?`<div class="kd-rank">${rows.map((r,i)=>`<div class="kd-ri${r.go?" kd-click":""}" ${r.go?`data-act="kd-go" data-go="${esc(r.go)}" role="button" tabindex="0"`:""}><span class="kd-n ${i<3?"top"+i:""}">${i+1}</span><div class="kd-rb"><div class="kd-rt"><b>${esc(r.name)}</b><small>${r.sub||""}</small><span class="num">${money(r.v)}</span></div><div class="kd-bar"><i style="width:${Math.max(2,r.v/max*100)}%;background:${color}"></i></div></div></div>`).join("")}</div>`:`<div class="muted" style="padding:10px 0">مفيش حاجة في الفترة دي</div>`}
+function wireDash(){const c=$("#kdChart");if(!c||!S.kd)return;const tip=$("#kdTip"),ln=c.querySelector(".kd-cur"),svg=c.querySelector("svg");
+  const show=r=>{const i=+r.dataset.i,k=S.kd;const vb=svg.viewBox.baseVal,bb=svg.getBoundingClientRect(),cb=c.getBoundingClientRect();const px=(+r.dataset.x)/vb.width*bb.width+bb.left-cb.left;
+    ln.setAttribute("x1",r.dataset.x);ln.setAttribute("x2",r.dataset.x);ln.setAttribute("visibility","visible");
+    tip.innerHTML=`<b>${esc(k.bs[i].from===k.bs[i].to?fmtDate(k.bs[i].from):k.bs[i].label)}</b>${esc(k.label)}: <span class="num">${money(k.cur[i])}</span><br>الفترة اللي قبلها: <span class="num">${money(k.prv[i]||0)}</span>`;
+    tip.hidden=false;tip.style.left=Math.max(4,Math.min(cb.width-tip.offsetWidth-4,px-tip.offsetWidth/2))+"px";tip.style.top=(bb.top-cb.top+6)+"px"};
+  c.querySelectorAll(".kd-hit").forEach(r=>{r.addEventListener("pointerenter",()=>show(r));r.addEventListener("pointerdown",()=>show(r))});
+  c.addEventListener("pointerleave",()=>{tip.hidden=true;ln.setAttribute("visibility","hidden")})}
+function kdGo(go){const[a,b]=dashRange();const [k,v,w]=go.split(":");S.f.from=a;S.f.to=b;S.f.dailyProject=S.f.dashProject||"";S.f.dailyQ="";
+  if(k==="daily"){S.f.dailyKind=v||"";go2("daily")}
+  else if(k==="q"){S.f.dailyKind=v;S.f.dailyQ=w||"";go2("daily")}
+  else if(k==="stmt"){S.f.stmtParty=v;go2("statement")}
+  else if(k==="payroll"){go2("payroll")}
+  else{S.f.incProject=S.f.dashProject||"";go2(k)}}
+function go2(v){if(viewOk(v))go(v);else toast("مش متاح ليك تفتح الشاشة دي")}
 function viewDash(){
   const d=S.data,pf=S.f.dashProject,cl=S.f.dClient||"",pay=S.f.dPay||"";const[a,b]=dashRange();const len=dayDiff(a,b)+1;const pa=addD(a,-len),pb=addD(a,-1);
   const ok=t=>(!pf||t.projectId===pf)&&(!cl||!["statement","collection"].includes(t.kind)||t.partyId===cl)&&(!pay||t.kind!=="invoice"||(pay==="cash")===(t.pay==="cash"));
@@ -1034,13 +1052,14 @@ function viewDash(){
   const outCash=tx.reduce((q,t)=>q+(t.accountId&&(["expense","payment","salary","advance"].includes(t.kind)||(t.kind==="invoice"&&t.pay==="cash"))?txAmount(t):0),0);
   const fOut=t=>t.accountId&&(["expense","payment","salary","advance"].includes(t.kind)||(t.kind==="invoice"&&t.pay==="cash"))?txAmount(t):0;
   const pOut=ptx.reduce((q,t)=>q+fOut(t),0);
-  const clients=d.parties.filter(x=>x.kind==="client"&&(!cl||x.id===cl)).map(x=>{const q=tx.filter(t=>t.partyId===x.id&&t.kind==="statement");return{name:x.name,v:q.reduce((z,t)=>z+txAmount(t),0),sub:q.length+" مستخلص · محصّل "+short(tx.filter(t=>t.partyId===x.id&&t.kind==="collection").reduce((z,t)=>z+txAmount(t),0))}}).filter(r=>r.v>0).sort((x,y)=>y.v-x.v).slice(0,6);
+  const clients=d.parties.filter(x=>x.kind==="client"&&(!cl||x.id===cl)).map(x=>{const q=tx.filter(t=>t.partyId===x.id&&t.kind==="statement");return{go:"stmt:"+x.id,name:x.name,v:q.reduce((z,t)=>z+txAmount(t),0),sub:q.length+" مستخلص · محصّل "+short(tx.filter(t=>t.partyId===x.id&&t.kind==="collection").reduce((z,t)=>z+txAmount(t),0))}}).filter(r=>r.v>0).sort((x,y)=>y.v-x.v).slice(0,6);
   const cat={};tx.forEach(t=>{const c=costOf(t);if(!c)return;const k=t.kind==="expense"?(t.category||"أخرى"):t.kind==="invoice"?"خامات وتوريدات":t.kind==="subwork"?"مقاولين باطن":"مرتبات";cat[k]=(cat[k]||0)+c});
-  const catRows=Object.entries(cat).map(([k,v])=>({name:k,v})).sort((x,y)=>y.v-x.v).slice(0,6);
+  const catRows=Object.entries(cat).map(([k,v])=>({name:k,v,go:k==="خامات وتوريدات"?"daily:invoice":k==="مقاولين باطن"?"daily:subwork":k==="مرتبات"?"payroll":"q:expense:"+k})).sort((x,y)=>y.v-x.v).slice(0,6);
   const items={};inv.forEach(t=>(t.lines||[]).forEach(l=>{const k=(l.name||"صنف").trim();const o=items[k]||(items[k]={v:0,q:0,u:l.unit||"",n:0});o.v+=N(l.qty)*N(l.price);o.q+=N(l.qty);o.n++}));
   const IC4=["#c58fd6","#f2c25e","#5fd3b0","#8fb8ff","#f29ac6","#e9a273"];
   const itemRows=Object.entries(items).map(([k,o])=>({name:k,...o})).sort((x,y)=>y.v-x.v).slice(0,6);const itT=itemRows.reduce((q,r)=>q+r.v,0)||1;
   const per=PERIODS.find(([k])=>{const[x,y]=periodRange(k);return x===a&&y===b});
+  S.kd={bs,cur,prv,label:TF[1]};
   const opts=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(([k,l])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(l)}</option>`).join("");
   return banner()+(PERM.admin?pendingCard():"")+onboarding+
   `<div class="card kd-head"><div class="kd-ht"><div><h2><i class="kd-dot"></i>لوحة متابعة ${pf?esc(nameOf("projects",pf)):"المقاولات"}</h2><small>من ${fmtDate(a)} إلى ${fmtDate(b)}</small></div><div class="row" style="gap:8px">${addBtn("txns","مصروف","expense","")}${addBtn("txns","فاتورة توريد","invoice")}</div></div>
@@ -1051,23 +1070,23 @@ function viewDash(){
     <label>نوع الدفع<select id="f-dPay">${opts([["cash","نقدي"],["credit","آجل"]],pay,"نقدي وآجل")}</select></label>
     <label>من<input type="date" id="f-dFrom" value="${esc(a)}"></label><label>إلى<input type="date" id="f-dTo" value="${esc(b)}"></label></div></div>
   <div class="kd-grid">
-   ${kcard("statement","t-green","صافي المستخلصات",s.rev,"محصّل "+short(s.col)+" من العملاء",delta(s.rev,p.rev,1),series(tx,bs,fRev),"#5fd3b0")}
-   ${kcard("cart","t-blue","المشتريات (خامات)",s.mat,"آجل "+short(credit)+" · نقدي "+short(cash),delta(s.mat,p.mat,0),series(tx,bs,t=>t.kind==="invoice"?txAmount(t):0),"#8fb8ff")}
-   ${kcard("income","t-amber","صافي الربح",s.profit,s.rev?"هامش "+Math.round(s.profit/s.rev*100)+"% من المستخلصات":"مستخلصات ناقص تكاليف",delta(s.profit,p.profit,1),series(tx,bs,fProfit),"#f2c25e")}
-   ${kcard("daily","t-violet","عدد الحركات",s.n,"في "+days+" يوم شغل",delta(s.n,p.n,1),series(tx,bs,()=>1),"#c58fd6").replace(/<span class="cur">ج.م<\/span>/,"")}
-   ${kcard("in","t-pink","التحصيلات",s.col,"فلوس دخلت الخزنة",delta(s.col,p.col,1),series(tx,bs,fCol),"#f29ac6")}
-   ${kcard("cash","t-red","المصروفات",outCash,"المدفوع من الخزن والبنوك",delta(outCash,pOut,0),series(tx,bs,fOut),"#ff8fa3")}
+   ${kcard("statement","t-green","صافي المستخلصات",s.rev,"محصّل "+short(s.col)+" من العملاء",delta(s.rev,p.rev,1),series(tx,bs,fRev),"#5fd3b0","daily:statement")}
+   ${kcard("cart","t-blue","المشتريات (خامات)",s.mat,"آجل "+short(credit)+" · نقدي "+short(cash),delta(s.mat,p.mat,0),series(tx,bs,t=>t.kind==="invoice"?txAmount(t):0),"#8fb8ff","daily:invoice")}
+   ${kcard("income","t-amber","صافي الربح",s.profit,s.rev?"هامش "+Math.round(s.profit/s.rev*100)+"% من المستخلصات":"مستخلصات ناقص تكاليف",delta(s.profit,p.profit,1),series(tx,bs,fProfit),"#f2c25e","income")}
+   ${kcard("daily","t-violet","عدد الحركات",s.n,"في "+days+" يوم شغل",delta(s.n,p.n,1),series(tx,bs,()=>1),"#c58fd6","daily:").replace(/<span class="cur">ج.م<\/span>/,"")}
+   ${kcard("in","t-pink","التحصيلات",s.col,"فلوس دخلت الخزنة",delta(s.col,p.col,1),series(tx,bs,fCol),"#f29ac6","daily:collection")}
+   ${kcard("cash","t-red","المصروفات",outCash,"المدفوع من الخزن والبنوك",delta(outCash,pOut,0),series(tx,bs,fOut),"#ff8fa3","ledger")}
   </div>
   <div class="kd-row">
    <div class="card kd-c2"><div class="card-h"><h2>اتجاه ${TF[1]}</h2><div class="kd-lg"><span><i style="background:${TF[2]}"></i>الفترة دي</span><span><i class="dash"></i>الفترة اللي قبلها</span></div></div>
-    <div class="card-b"><div class="chips" style="margin-bottom:8px">${[["rev","المستخلصات"],["cost","التكاليف"],["col","التحصيلات"]].map(([k,l])=>`<button class="chip" data-chip="dashTrend" data-v="${k}" aria-pressed="${tr===k}">${l}</button>`).join("")}</div>${lineChart(bs,cur,prv,TF[2])}</div></div>
+    <div class="card-b"><div class="chips" style="margin-bottom:8px">${[["rev","المستخلصات"],["cost","التكاليف"],["col","التحصيلات"]].map(([k,l])=>`<button class="chip" data-chip="dashTrend" data-v="${k}" aria-pressed="${tr===k}">${l}</button>`).join("")}</div><div class="kd-chart" id="kdChart">${lineChart(bs,cur,prv,TF[2])}<div class="tip" id="kdTip" hidden></div></div></div></div>
    <div class="card kd-c1"><div class="card-h"><h2>المشتريات نقدي وآجل</h2></div><div class="card-b">${donut([[cash,"نقدي","#5fd3b0"],[credit,"آجل","#b07ae0"]],s.mat||1,short(s.mat),"إجمالي المشتريات")}
     <div class="kd-leg">${[["نقدي",cash,"#5fd3b0"],["آجل",credit,"#b07ae0"]].map(x=>`<div><i style="background:${x[2]}"></i><span>${x[0]}</span><small class="num">${s.mat?(x[1]/s.mat*100).toFixed(1):0}%</small><b class="num">${short(x[1])}</b></div>`).join("")}</div></div></div>
   </div>
   <div class="kd-row kd-full"><div class="card"><div class="card-h"><h2>أكبر العملاء</h2><span class="sub">${clients.length} عميل</span></div><div class="card-b">${rankList(clients,"linear-gradient(90deg,#c58fd6,#8fb8ff)")}</div></div></div>
   <div class="kd-row kd-half">
    <div class="card"><div class="card-h"><h2>المشتريات بالصنف</h2><span class="sub">بالقيمة</span></div><div class="card-b">${itemRows.length?`<div class="kd-split">${itemRows.map((r,i)=>`<i style="width:${r.v/itT*100}%;background:${IC4[i]}" title="${esc(r.name)}"></i>`).join("")}</div>
-     <div class="kd-items">${itemRows.map((r,i)=>`<div><i style="background:${IC4[i]}"></i><b>${esc(r.name)}</b><small>${money(r.q)} ${esc(r.u)} · ${r.n} فاتورة</small><span class="num">${short(r.v)}</span><small class="num">${(r.v/itT*100).toFixed(1)}%</small></div>`).join("")}</div>`:`<div class="muted" style="padding:10px 0">مفيش مشتريات في الفترة دي</div>`}</div></div>
+     <div class="kd-items">${itemRows.map((r,i)=>`<div data-act="kd-go" data-go="${esc("q:invoice:"+r.name)}" role="button" tabindex="0"><i style="background:${IC4[i]}"></i><b>${esc(r.name)}</b><small>${money(r.q)} ${esc(r.u)} · ${r.n} فاتورة</small><span class="num">${short(r.v)}</span><small class="num">${(r.v/itT*100).toFixed(1)}%</small></div>`).join("")}</div>`:`<div class="muted" style="padding:10px 0">مفيش مشتريات في الفترة دي</div>`}</div></div>
    <div class="card"><div class="card-h"><h2>أعلى بنود المصروفات</h2></div><div class="card-b">${rankList(catRows,"linear-gradient(90deg,#f2c25e,#ff8fa3)")}</div></div>
   </div>`;
 }
@@ -1683,7 +1702,7 @@ function render(){
   if(fresh){mainEl.querySelectorAll(".tile,.kpi,.quick button,.bar-g path").forEach((el,i)=>el.style.setProperty("--d",Math.min(i,16)));countUp(mainEl)}
   if(aid){const el=document.getElementById(aid);if(el&&el.closest("#main")){el.focus();try{if(selS!=null)el.setSelectionRange(selS,selS)}catch(e){}}}
   labelTables(mainEl);
-  wireChart();
+  wireChart();wireDash();
 }
 /* give each cell its column name so tables can fold into cards on phones */
 function labelTables(root){root.querySelectorAll("table").forEach(t=>{if(t.closest(".ps"))return;const hs=[...t.querySelectorAll("thead th")].map(th=>th.textContent.trim());
@@ -2089,6 +2108,7 @@ document.addEventListener("click",e=>{
   if(a==="demo"){S.saved=S.data;S.data=demoData();S.demo=true;render();toast("دي بيانات تجريبية");return}
   if(a==="exit-trial"){window.sanamLogout();return}
   if(a==="exit-demo"){S.data=S.saved||{projects:[],parties:[],accounts:[],employees:[],txns:[],reports:[]};S.saved=null;S.demo=false;S.f.dashProject="";go("home");return}
+  if(a==="kd-go"){kdGo(ds.go);return}
   if(a==="dper"){S.f.dPer=ds.p;const[x,y]=periodRange(ds.p);S.f.dFrom=x;S.f.dTo=y;render();return}
   if(a==="month"){const d=new Date();S.f.from=new Date(d.getFullYear(),d.getMonth(),1,12).toISOString().slice(0,10);S.f.to=today();render();return}
   if(a==="allrange"){S.f.from=S.f.to="";render();return}
