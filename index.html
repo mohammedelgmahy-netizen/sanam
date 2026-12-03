@@ -1698,7 +1698,7 @@ function render(){
   const fresh=S.lastView!==S.view;S.lastView=S.view;
   if(!viewOk(S.view)){const f=VIEWS.find(v=>viewOk(v.id));if(f&&f.id!==S.view){S.view=f.id;S.hist=[];return render()}}
   const mainEl=$("#main");mainEl.innerHTML=VIEWS.some(v=>viewOk(v.id))?(RENDER[S.view]||viewDash)():emptyBox("users","مفيش شاشات متاحة ليك","كلم مدير البرنامج يديك صلاحيات");
-  mainEl.classList.toggle("anim",fresh);const dk=S.view==="home"||S.view==="dash";mainEl.classList.toggle("kd-dark",dk);document.body.classList.toggle("kd-on",dk);
+  mainEl.classList.toggle("anim",fresh);const dk=false;mainEl.classList.toggle("kd-dark",dk);document.body.classList.toggle("kd-on",dk);
   if(fresh){mainEl.querySelectorAll(".tile,.kpi,.quick button,.bar-g path").forEach((el,i)=>el.style.setProperty("--d",Math.min(i,16)));countUp(mainEl)}
   if(aid){const el=document.getElementById(aid);if(el&&el.closest("#main")){el.focus();try{if(selS!=null)el.setSelectionRange(selS,selS)}catch(e){}}}
   labelTables(mainEl);
