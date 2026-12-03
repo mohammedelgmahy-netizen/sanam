@@ -564,24 +564,24 @@ html.phone.scaled .kd-row.kd-full>.card{grid-column:1/-1}
 html.phone.scaled .kd-f{grid-template-columns:2fr 1fr 1fr}html.phone.scaled .kd-f label:first-child{grid-column:auto}
 html.phone.scaled .kd-line text{font-size:13px}
 /* dark dashboard in Sanam purples */
-.kd-dark{--bg:#1d1422;--card:#291c2e;--line:#3e2c44;--fg:#f4ecf3;--fg-2:#e7d9e4;--muted:#b9a5b6;--shadow:0 6px 18px rgba(0,0,0,.35);background:var(--bg);color:var(--fg)}
-body.kd-on{background:#1d1422}
-body.kd-on .main{background:#1d1422}
-.kd-dark .card{background:linear-gradient(180deg,#2d1f33,#261a2b);border-color:#3e2c44}
-.kd-dark .card-h{border-color:#3e2c44}.kd-dark h2,.kd-dark b{color:var(--fg)}
-.kd-dark .btn:not(.primary):not(.gold){background:#33243a;border-color:#4a3651;color:var(--fg)}
-.kd-dark .chip{background:#33243a;border-color:#4a3651;color:var(--fg-2)}.kd-dark .chip[aria-pressed="true"]{background:#9d6b92;border-color:#9d6b92;color:#fff}
-.kd-dark .kd-per{background:#22172a;border-color:#3e2c44}.kd-dark .kd-per button{color:var(--fg-2)}.kd-dark .kd-per button[aria-pressed="true"]{background:linear-gradient(180deg,#b07aa4,#8c5f80);color:#fff}
-.kd-dark .kd-f select,.kd-dark .kd-f input{background:#22172a;border-color:#4a3651;color:var(--fg);color-scheme:dark}
+.kd-dark{--bg:#0d0a10;--card:#18121b;--line:#2e2433;--fg:#f4ecf3;--fg-2:#e7d9e4;--muted:#b9a5b6;--shadow:0 6px 18px rgba(0,0,0,.35);background:var(--bg);color:var(--fg)}
+body.kd-on{background:#0d0a10}
+body.kd-on .main{background:#0d0a10}
+.kd-dark .card{background:linear-gradient(180deg,#1b141e,#151017);border-color:#2e2433}
+.kd-dark .card-h{border-color:#2e2433}.kd-dark h2,.kd-dark b{color:var(--fg)}
+.kd-dark .btn:not(.primary):not(.gold){background:#221a26;border-color:#4a3651;color:var(--fg)}
+.kd-dark .chip{background:#221a26;border-color:#4a3651;color:var(--fg-2)}.kd-dark .chip[aria-pressed="true"]{background:#9d6b92;border-color:#9d6b92;color:#fff}
+.kd-dark .kd-per{background:#120d15;border-color:#2e2433}.kd-dark .kd-per button{color:var(--fg-2)}.kd-dark .kd-per button[aria-pressed="true"]{background:linear-gradient(180deg,#b07aa4,#8c5f80);color:#fff}
+.kd-dark .kd-f select,.kd-dark .kd-f input{background:#120d15;border-color:#4a3651;color:var(--fg);color-scheme:dark}
 .kd-dark .kd-k{position:relative}
 .kd-dark .kpi-ic{background:rgba(255,255,255,.08)!important}
 .kd-dark .kpi-ic.t-violet{color:#d3a6e8}.kd-dark .kpi-ic.t-amber{color:#f2c25e}.kd-dark .kpi-ic.t-green{color:#5fd3b0}.kd-dark .kpi-ic.t-blue{color:#8fb8ff}.kd-dark .kpi-ic.t-red{color:#ff8fa3}.kd-dark .kpi-ic.t-pink{color:#f29ac6}
 .kd-dark .num.neg{color:#ff8fa3}
 .kd-dark .kd-d.good,.kd-dark .kd-d.up{background:rgba(95,211,176,.15);color:#5fd3b0}.kd-dark .kd-d.bad{background:rgba(255,143,163,.15);color:#ff8fa3}
-.kd-dark .kd-leg>div,.kd-dark .kd-n,.kd-dark .kd-bar{background:#22172a}
-.kd-dark .kd-n.top0{background:#f2c25e;color:#1d1422}.kd-dark .kd-n.top1{background:#cfc3d2;color:#1d1422}.kd-dark .kd-n.top2{background:#e9a273;color:#1d1422}
-.kd-dark .kd-line text{fill:#b9a5b6}.kd-dark .kd-line .grid-l{stroke:#3e2c44}
-.kd-dark .step{background:#22172a;border-color:#3e2c44}
+.kd-dark .kd-leg>div,.kd-dark .kd-n,.kd-dark .kd-bar{background:#120d15}
+.kd-dark .kd-n.top0{background:#f2c25e;color:#0d0a10}.kd-dark .kd-n.top1{background:#cfc3d2;color:#0d0a10}.kd-dark .kd-n.top2{background:#e9a273;color:#0d0a10}
+.kd-dark .kd-line text{fill:#b9a5b6}.kd-dark .kd-line .grid-l{stroke:#2e2433}
+.kd-dark .step{background:#120d15;border-color:#2e2433}
 .kd-filt{padding:12px 16px;margin-bottom:14px}.kd-filt .kd-f{margin-top:0;grid-template-columns:repeat(5,minmax(0,1fr))}
 html.phone.scaled .kd-filt .kd-f,html.phone .kd-filt .kd-f{grid-template-columns:repeat(3,minmax(0,1fr))}html.phone .kd-filt .kd-f label:first-child{grid-column:auto}
 @media (max-width:700px){.kd-filt .kd-f{grid-template-columns:1fr 1fr}}
@@ -1698,7 +1698,7 @@ function render(){
   const fresh=S.lastView!==S.view;S.lastView=S.view;
   if(!viewOk(S.view)){const f=VIEWS.find(v=>viewOk(v.id));if(f&&f.id!==S.view){S.view=f.id;S.hist=[];return render()}}
   const mainEl=$("#main");mainEl.innerHTML=VIEWS.some(v=>viewOk(v.id))?(RENDER[S.view]||viewDash)():emptyBox("users","مفيش شاشات متاحة ليك","كلم مدير البرنامج يديك صلاحيات");
-  mainEl.classList.toggle("anim",fresh);const dk=false;mainEl.classList.toggle("kd-dark",dk);document.body.classList.toggle("kd-on",dk);
+  mainEl.classList.toggle("anim",fresh);const dk=S.view==="home"||S.view==="dash";mainEl.classList.toggle("kd-dark",dk);document.body.classList.toggle("kd-on",dk);
   if(fresh){mainEl.querySelectorAll(".tile,.kpi,.quick button,.bar-g path").forEach((el,i)=>el.style.setProperty("--d",Math.min(i,16)));countUp(mainEl)}
   if(aid){const el=document.getElementById(aid);if(el&&el.closest("#main")){el.focus();try{if(selS!=null)el.setSelectionRange(selS,selS)}catch(e){}}}
   labelTables(mainEl);
