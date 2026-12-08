@@ -10,7 +10,7 @@
 <title>سنام للمقاولات</title>
 <script>(function(){try{var d=document.documentElement,c=matchMedia("(pointer:coarse)").matches,w=Math.min(screen.width,screen.height);
   if(matchMedia("(max-width:900px)").matches||(c&&w<=820))d.classList.add("phone");
-  function fit(){var m=document.querySelector('meta[name=viewport]');if(!m)return;var sw=screen.width;if(c&&sw<720){m.setAttribute("content","width=720,viewport-fit=cover");d.classList.add("scaled")}else{m.setAttribute("content","width=device-width,initial-scale=1,viewport-fit=cover");d.classList.remove("scaled")}}
+  function fit(){var m=document.querySelector('meta[name=viewport]');if(!m)return;var sw=screen.width;if(c&&sw<720){var k=(sw/720).toFixed(4);m.setAttribute("content","width=720,initial-scale="+k+",minimum-scale="+k+",maximum-scale="+k+",user-scalable=no,viewport-fit=cover");d.classList.add("scaled")}else{m.setAttribute("content","width=device-width,initial-scale=1,viewport-fit=cover");d.classList.remove("scaled")}}
   fit();addEventListener("orientationchange",function(){setTimeout(fit,200)})}catch(e){}})()</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -483,7 +483,7 @@ body{font-weight:500}
 @media (max-width:900px){.rail{width:84px!important;height:calc(100dvh / 1.08)!important}}
 @media print{.rail{display:none}}
 /* v20: phones get the compact pinned tabs even when the browser reports a wide "desktop" viewport, and nothing can slide sideways */
-html{overflow-x:hidden;overscroll-behavior-x:none}body{overflow-x:clip;max-width:100%}
+html{overflow-x:hidden;overscroll-behavior-x:none}html.scaled,html.scaled body{touch-action:pan-y;overscroll-behavior-x:none}body{overflow-x:clip;max-width:100%}
 html.phone .app,html.phone #modalRoot{zoom:1!important}
 html.phone body{font-size:15.5px}
 html.phone .app{display:block!important;max-width:100vw}
@@ -1008,7 +1008,7 @@ function delta(cur,prev,goodUp){if(!prev&&!cur)return "";if(!prev)return `<span 
   return `<span class="kd-d ${good?"good":"bad"}">${up?"▲":"▼"} ${Math.abs(p).toFixed(1)}%</span>`}
 function kcard(ic,tone,label,val,sub,d,vals,color,go){return `<div class="card kd-k" ${go?`data-act="kd-go" data-go="${go}" role="button" tabindex="0" title="افتح التفاصيل"`:""}><div class="kd-kh"><span class="kpi-ic ${tone}">${I(ic)}</span><span class="kd-l">${label}</span></div>
   <div class="kd-v">${Mc(val,val<0?"neg":"")}</div><div class="kd-s">${d||""}<span>${sub}</span></div>${spark(vals,color)}</div>`}
-function lineChart(bs,cur,prev,color){const W=640,H=230,pl=52,pr=12,pt=14,pb=28;const max=niceMax(Math.max(...cur,...prev,0));const n=bs.length;
+function lineChart(bs,cur,prev,color){const W=640,H=230,pl=52,pr=12,pt=14,pb=28;const max=niceMax(Math.max(...cur,...prev,0))||4;const n=bs.length;
   const x=i=>n<2?(W+pl-pr)/2:W-pr-(i/(n-1))*(W-pl-pr),y=v=>pt+(H-pt-pb)*(1-v/max);
   let g="";for(let i=0;i<=4;i++){const v=max*i/4;g+=`<line class="grid-l" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`}
   const path=vs=>vs.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ");
