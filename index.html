@@ -776,6 +776,7 @@ const VIEWS=[
   {id:"accounts",label:"الخزن والبنوك",group:"دليل الأكواد",col:"accounts"},
   {id:"employees",label:"الموظفين",group:"دليل الأكواد",col:"employees"},
   {id:"income",label:"قائمة الدخل",group:"التقارير"},
+  {id:"balance",label:"المركز المالي",group:"التقارير"},
   {id:"compare",label:"مقارنة المشاريع",group:"التقارير"},
   {id:"ledger",label:"دفتر الخزنة",group:"التقارير"},
   {id:"statement",label:"كشف حساب",group:"التقارير"},
@@ -797,7 +798,7 @@ const PG=[
   {g:"دليل الأكواد",tabs:[["projects","المشاريع"],["parties","الموردين والعملاء"],["accounts","الخزن والبنوك"],["employees","الموظفين"]]},
   {g:"أدوات النظام",ro:1,tabs:[["backup","نسخة احتياطية"]]}];
 const TX_TAB={invoice:"invoice",expense:"expense",statement:"statement",collection:"statement",subwork:"subwork",payment:"subwork",transfer:"transfer",salary:"payroll",advance:"payroll"};
-const VIEW_TAB={home:"home",site:"site",payroll:"payroll",projects:"projects",parties:"parties",accounts:"accounts",employees:"employees",income:"income",compare:"compare",ledger:"ledger",statement:"accstmt",backup:"backup"};
+const VIEW_TAB={home:"home",site:"site",payroll:"payroll",projects:"projects",parties:"parties",accounts:"accounts",employees:"employees",income:"income",balance:"income",compare:"compare",ledger:"ledger",statement:"accstmt",backup:"backup"};
 const permTab=(col,r)=>col==="txns"?(TX_TAB[typeof r==="string"?r:r&&r.kind]||"daily"):col==="reports"?"site":col;
 const can=(tab,act)=>PERM.admin||!!(PERM.perms[tab]&&PERM.perms[tab][act]);
 function canDo(col,r,act){if(PERM.admin)return true;if(PERM.approval&&(col==="txns"||col==="reports")&&r&&typeof r==="object"&&!r.pending)return false;return can(permTab(col,r),act)}
@@ -879,6 +880,7 @@ const IC={
   projects:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
   parties:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   accounts:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  balance:'<path d="M12 3v18M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
   compare:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
   ledger:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7M9 11h5"/>',
   statement:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
@@ -1417,9 +1419,9 @@ function reportSpec(kind){
   if(kind==="stmt"){const st=currentStatement();if(!st)return null;const sl=stmtSlice(st);const emp=st.kind==="employee";
     const sum=`<div class="ps-sum"><div><small>${esc(st.sub)}</small><b>${esc(st.name)}</b>${st.phone?`<small class="num">${esc(st.phone)}</small>`:""}</div>${emp?`<div><small>إجمالي اللي استلمه</small><b class="num">${money(sl.tGot)}</b></div><div><small>رصيد السلف عليه</small><b class="num">${money(sl.end)}</b></div>`:`<div><small>${st.cols[1]}</small><b class="num">${money(sl.tAdd)}</b></div><div><small>${st.cols[2]}</small><b class="num">${money(sl.tSub)}</b></div><div class="hl"><small>${sl.end>=0?st.cols[3]:"الرصيد"}</small><b class="num">${money(Math.abs(sl.end))} ج.م</b></div>`}</div>`;
     return {title:"كشف حساب",meta:periodText(),html:sum+`<div class="ps-tbl">${stmtTable(st,sl)}</div>`,who:{n:st.name},phone:st.phone,filename:"كشف حساب "+st.name.replace(/^مثال:\s*/,"")+" "+today()}}
-  const tbl=$("#main table");if(!tbl)return null;const titles={ledger:"حركة الخزنة",income:"قائمة الدخل",payroll:"كشف مرتبات "+monthName(S.f.payMonth),compare:"مقارنة المشاريع"};
+  const tbl=$("#main table");if(!tbl)return null;const titles={ledger:"حركة الخزنة",income:"قائمة الدخل",balance:"قائمة المركز المالي",payroll:"كشف مرتبات "+monthName(S.f.payMonth),compare:"مقارنة المشاريع"};
   const t=tbl.cloneNode(true);t.querySelectorAll(".acts").forEach(x=>x.remove());t.querySelectorAll("thead th:last-child:empty").forEach(x=>x.remove());t.querySelectorAll("td[data-l]").forEach(x=>x.removeAttribute("data-l"));
-  return {title:titles[kind],meta:kind==="payroll"?"":periodText(),html:`<div class="ps-tbl">${t.outerHTML}</div>`,filename:titles[kind]+" "+today()};
+  return {title:titles[kind],meta:kind==="payroll"?"":kind==="balance"?"في "+fmtDate(S.f.bsDate||today()):periodText(),html:`<div class="ps-tbl">${t.outerHTML}</div>`,filename:titles[kind]+" "+today()};
 }
 function sheetFor(kind,id){if(kind==="rep"){const r=byId("reports",id);return r?repSpec(r):null}if(kind==="doc"){const t=byId("txns",id);return t?docSpec(t):null}return reportSpec(kind)}
 /* paired buttons used on every printable screen */
@@ -1497,6 +1499,53 @@ function viewIncome(){
   ${line("صافي الربح",net,{b:1,cls:"big",c:net<0?"neg":"pos"})}
   </tbody></table></div></div>`;
 }
+/* balance sheet: what the company owns and owes on one day */
+function balanceSheet(d){
+  const all=S.data.txns,tx=all.filter(t=>(t.date||"")<=d);let acc,par,adv;
+  S.data.txns=tx;try{acc=accountBalances();par=S.data.parties.map(p=>({p,b:partyBalance(p.id)}));adv=S.data.employees.map(e=>({e,b:advanceBalance(e.id)}))}finally{S.data.txns=all}
+  const sumT=f=>tx.filter(f).reduce((a,t)=>a+(t.kind==="salary"?costOf(t):txAmount(t)),0);
+  const profit=sumT(t=>t.kind==="statement")-sumT(t=>t.kind==="invoice"||t.kind==="subwork"||t.kind==="expense"||t.kind==="salary")+tx.filter(t=>t.kind==="payment").reduce((a,t)=>a+N(t.discount),0);
+  const capital=S.data.accounts.reduce((a,x)=>a+N(x.opening),0);
+  const cash=S.data.accounts.map(a=>({n:a.name,v:acc[a.id]||0}));
+  const recv=par.filter(x=>x.p.kind==="client"&&x.b>0).map(x=>({n:x.p.name,v:x.b,id:x.p.id}));
+  const supAdv=par.filter(x=>x.p.kind!=="client"&&x.b<0).map(x=>({n:x.p.name,v:-x.b,id:x.p.id}));
+  const empAdv=adv.filter(x=>x.b>0).map(x=>({n:x.e.name,v:x.b}));
+  const pay=par.filter(x=>x.p.kind!=="client"&&x.b>0).map(x=>({n:x.p.name,v:x.b,id:x.p.id,k:x.p.kind}));
+  const cliAdv=par.filter(x=>x.p.kind==="client"&&x.b<0).map(x=>({n:x.p.name,v:-x.b,id:x.p.id}));
+  const S_=a=>a.reduce((z,x)=>z+x.v,0);
+  const assets=S_(cash)+S_(recv)+S_(supAdv)+S_(empAdv),liab=S_(pay)+S_(cliAdv);
+  const other=assets-liab-capital-profit;
+  return {cash,recv,supAdv,empAdv,pay,cliAdv,assets,liab,capital,profit,other,equity:capital+profit+other,S_}}
+function viewBalance(){
+  const d=S.f.bsDate||today(),b=balanceSheet(d);
+  const ln=(l,v,o={})=>`<tr class="${o.cls||""}"><td style="${o.sub?"padding-right:36px":""}">${o.b?`<b>${esc(l)}</b>`:esc(l)}</td><td class="n">${o.blank?"":`<span class="num ${v<0?"neg":o.c||""}">${money(v)}</span>`}</td></tr>`;
+  const grp=(t,a,empty)=>ln(t,0,{b:1,cls:"sec",blank:1})+(a.length?a.map(x=>ln(x.n,x.v,{sub:1})).join(""):`<tr><td style="padding-right:36px" class="muted">${empty}</td><td></td></tr>`)+ln("إجمالي "+t,b.S_(a),{b:1,cls:"tot"});
+  const ok=Math.abs(b.assets-b.liab-b.equity)<0.5;
+  return banner()+pageH("اللي الشركة تملكه، واللي عليها، وحقوق الملكية في يوم معين.",printBtns("balance"))+
+  `<div class="card filters"><label>المركز المالي في يوم<input type="date" id="f-bsDate" value="${esc(d)}"></label><button class="btn small" data-act="bs-today">النهارده</button></div>
+  <div class="kpis"><div class="card kpi"><div class="kpi-top"><span class="kpi-ic t-green">${I("accounts")}</span><div><div class="l">إجمالي الأصول</div><div class="v">${Mc(b.assets)}</div></div></div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-ic t-red">${I("parties")}</span><div><div class="l">إجمالي الخصوم</div><div class="v">${Mc(b.liab)}</div></div></div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-ic t-violet">${I("balance")}</span><div><div class="l">حقوق الملكية</div><div class="v">${Mc(b.equity,b.equity<0?"neg":"")}</div></div></div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-ic t-amber">${I("income")}</span><div><div class="l">صافي الربح لحد اليوم ده</div><div class="v">${Mc(b.profit,b.profit<0?"neg":"pos")}</div></div></div></div></div>
+  <div class="card"><div class="tbl-top"><h2>قائمة المركز المالي · ${esc(CO())}</h2><div class="row"><span class="muted">في ${esc(fmtDate(d))}</span></div></div><div class="tbl-wrap"><table class="inc"><thead><tr><th>البند</th><th class="n">المبلغ (ج.م)</th></tr></thead><tbody>
+  ${ln("الأصول",0,{b:1,cls:"big",blank:1})}
+  ${grp("الخزن والبنوك",b.cash,"مفيش خزن")}
+  ${grp("مديونيات العملاء",b.recv,"مفيش عملاء عليهم فلوس")}
+  ${b.supAdv.length?grp("دفعات مقدمة للموردين والمقاولين",b.supAdv,""):""}
+  ${b.empAdv.length?grp("سلف الموظفين",b.empAdv,""):""}
+  ${ln("إجمالي الأصول",b.assets,{b:1,cls:"big"})}
+  ${ln("الخصوم",0,{b:1,cls:"big",blank:1})}
+  ${grp("مستحقات الموردين ومقاولين الباطن",b.pay,"مفيش مستحقات عليك")}
+  ${b.cliAdv.length?grp("دفعات مقدمة من العملاء",b.cliAdv,""):""}
+  ${ln("إجمالي الخصوم",b.liab,{b:1,cls:"big"})}
+  ${ln("حقوق الملكية",0,{b:1,cls:"big",blank:1})}
+  ${ln("رأس المال (الأرصدة الافتتاحية للخزن والبنوك)",b.capital,{sub:1})}
+  ${ln("صافي الربح المتراكم",b.profit,{sub:1})}
+  ${Math.abs(b.other)>=0.5?ln("حركات اتسجلت من غير خزنة",b.other,{sub:1}):""}
+  ${ln("إجمالي حقوق الملكية",b.equity,{b:1,cls:"tot"})}
+  ${ln("إجمالي الخصوم وحقوق الملكية",b.liab+b.equity,{b:1,cls:"big"})}
+  </tbody></table></div></div>`+(ok?"":`<div class="card muted">الأرقام مش متوازنة، راجع الحركات.</div>`);
+}
 function viewHome(){
   const g=(t,items)=>`<div class="home-sec">${t}</div><div class="tiles">${items.map(x=>`<button class="tile" ${x.kind?`data-act="tile-kind" data-kind="${x.kind}"`:`data-view="${x.v}"`} style="--k:var(--k-${x.c})">${x.n?`<span class="badge num">${x.n}</span>`:""}<span class="ti">${I(x.ic)}</span><b>${esc(x.l)}</b></button>`).join("")}</div>`;
   const cnt=k=>S.data.txns.filter(t=>t.kind===k).length||"";
@@ -1504,7 +1553,7 @@ function viewHome(){
   const days=last?Math.floor((Date.now()-new Date(last))/864e5):null;
   const bk=!S.demo&&S.data.txns.length&&(days===null||days>=3)?`<div class="bk-banner"><span>${I("backup")} ${days===null?"لسه ماعملتش نسخة احتياطية":"آخر نسخة احتياطية من "+days+" يوم"}</span><button class="btn primary small" data-act="backup">نزّل نسخة دلوقتي</button></div>`:"";
   return banner()+bk+
-  g("المتابعة",[{v:"dash",l:"لوحة المتابعة",ic:"dash",c:"blue"},{v:"compare",l:"مقارنة المشاريع",ic:"compare",c:"violet"},{v:"income",l:"قائمة الدخل",ic:"income",c:"emerald"}])+
+  g("المتابعة",[{v:"dash",l:"لوحة المتابعة",ic:"dash",c:"blue"},{v:"compare",l:"مقارنة المشاريع",ic:"compare",c:"violet"},{v:"income",l:"قائمة الدخل",ic:"income",c:"emerald"},{v:"balance",l:"المركز المالي",ic:"balance",c:"violet"}])+
   g("دليل الأكواد",[{v:"projects",l:"المشاريع",ic:"projects",c:"indigo",n:S.data.projects.length},{v:"parties",l:"الموردين والعملاء",ic:"parties",c:"teal",n:S.data.parties.length},{v:"accounts",l:"الخزن والبنوك",ic:"accounts",c:"amber",n:S.data.accounts.length},{v:"employees",l:"الموظفين",ic:"employees",c:"violet",n:S.data.employees.length}])+
   g("تسجيل يومي",[{kind:"invoice",l:"المشتريات",ic:"cart",c:"amber",n:cnt("invoice")},{kind:"statement",l:"المستخلصات",ic:"statement",c:"sky",n:cnt("statement")},{kind:"collection",l:"التحصيل",ic:"in",c:"green",n:cnt("collection")},{kind:"expense",l:"المصروفات",ic:"cash",c:"emerald",n:cnt("expense")},{kind:"subwork",l:"مقاولين الباطن",ic:"hat",c:"orange",n:cnt("subwork")},{kind:"payment",l:"الدفعات",ic:"out",c:"rose",n:cnt("payment")},{v:"site",l:"تقارير الموقع",ic:"site",c:"teal",n:S.data.reports.length||""},{v:"payroll",l:"المرتبات",ic:"payroll",c:"indigo"},{kind:"advance",l:"سلف الموظفين",ic:"hand",c:"orange",n:cnt("advance")},{kind:"transfer",l:"تحويل بين الخزن",ic:"swap",c:"slate",n:cnt("transfer")},{v:"daily",l:"كل الحركات",ic:"daily",c:"blue",n:S.data.txns.length}])+
   g("الدفاتر والتقارير",[{v:"ledger",l:"دفتر الخزنة",ic:"ledger",c:"rose"},{v:"statement",l:"كشف حساب",ic:"statement",c:"green"},{v:"income",l:"قائمة الدخل",ic:"income",c:"emerald"},{v:"backup",l:"نسخة احتياطية",ic:"backup",c:"slate"}]);
@@ -1690,7 +1739,7 @@ document.addEventListener("submit",async e=>{
   catch(x){btn.disabled=false;err.textContent=x.message||"ماتحفظش"}
 });
 
-const RENDER={site:viewSite,home:viewDash,dash:viewDash,employees:viewEmployees,payroll:viewPayroll,income:viewIncome,dash:viewDash,daily:viewDaily,projects:viewProjects,parties:viewParties,accounts:viewAccounts,compare:viewCompare,ledger:viewLedger,statement:viewStatement,backup:viewBackup,users:viewUsers,owner:viewOwner};
+const RENDER={site:viewSite,home:viewDash,dash:viewDash,employees:viewEmployees,payroll:viewPayroll,income:viewIncome,balance:viewBalance,dash:viewDash,daily:viewDaily,projects:viewProjects,parties:viewParties,accounts:viewAccounts,compare:viewCompare,ledger:viewLedger,statement:viewStatement,backup:viewBackup,users:viewUsers,owner:viewOwner};
 function render(){
   if(S.mode==="loading")return;
   renderNav();
@@ -2109,6 +2158,7 @@ document.addEventListener("click",e=>{
   if(a==="exit-trial"){window.sanamLogout();return}
   if(a==="exit-demo"){S.data=S.saved||{projects:[],parties:[],accounts:[],employees:[],txns:[],reports:[]};S.saved=null;S.demo=false;S.f.dashProject="";go("home");return}
   if(a==="kd-go"){kdGo(ds.go);return}
+  if(a==="bs-today"){S.f.bsDate=today();render();return}
   if(a==="dper"){S.f.dPer=ds.p;const[x,y]=periodRange(ds.p);S.f.dFrom=x;S.f.dTo=y;render();return}
   if(a==="month"){const d=new Date();S.f.from=new Date(d.getFullYear(),d.getMonth(),1,12).toISOString().slice(0,10);S.f.to=today();render();return}
   if(a==="allrange"){S.f.from=S.f.to="";render();return}
