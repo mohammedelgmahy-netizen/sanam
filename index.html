@@ -597,6 +597,8 @@ html.phone .kd-per button{padding:7px 6px;font-size:13px}html.phone .kd-head .bt
 .kd-click{border-radius:10px;padding:4px;margin:-4px}.kd-click:hover{background:rgba(255,255,255,.04)}
 .kd-chart{position:relative}.kd-chart .tip{position:absolute;z-index:3;background:#120c15;color:#fff;border:1px solid #4a3651;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.6;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.35)}.kd-chart .tip b{display:block}
 .kd-line .kd-hit{cursor:crosshair}
+.jl{display:grid;grid-template-columns:2fr 1.6fr 1fr 1fr auto;gap:6px;align-items:center}.jl.jx{grid-template-columns:1.6fr 1.2fr .8fr .8fr 1.6fr auto}.jl input,.jl select{min-width:0}
+@media(max-width:560px){.jl,.jl.jx{grid-template-columns:1fr 1fr}.jl .icon-btn{justify-self:end}}
 .kd-split{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;margin-bottom:10px}.kd-split i{display:block;height:100%}
 
 
@@ -770,6 +772,7 @@ const VIEWS=[
   {id:"home",label:"الرئيسية",group:"الرئيسية"},
   {id:"daily",label:"التسجيل اليومي",group:"المتابعة"},
   {id:"site",label:"تقارير الموقع",group:"المتابعة",col:"reports"},
+  {id:"journal",label:"يومية المهندس",group:"المتابعة"},
   {id:"payroll",label:"المرتبات",group:"المتابعة"},
   {id:"projects",label:"المشاريع",group:"دليل الأكواد",col:"projects"},
   {id:"parties",label:"الموردين والعملاء",group:"دليل الأكواد",col:"parties"},
@@ -798,7 +801,7 @@ const PG=[
   {g:"دليل الأكواد",tabs:[["projects","المشاريع"],["parties","الموردين والعملاء"],["accounts","الخزن والبنوك"],["employees","الموظفين"]]},
   {g:"أدوات النظام",ro:1,tabs:[["backup","نسخة احتياطية"]]}];
 const TX_TAB={invoice:"invoice",expense:"expense",statement:"statement",collection:"statement",subwork:"subwork",payment:"subwork",transfer:"transfer",salary:"payroll",advance:"payroll"};
-const VIEW_TAB={home:"home",site:"site",payroll:"payroll",projects:"projects",parties:"parties",accounts:"accounts",employees:"employees",income:"income",balance:"income",compare:"compare",ledger:"ledger",statement:"accstmt",backup:"backup"};
+const VIEW_TAB={home:"home",site:"site",journal:"site",payroll:"payroll",projects:"projects",parties:"parties",accounts:"accounts",employees:"employees",income:"income",balance:"income",compare:"compare",ledger:"ledger",statement:"accstmt",backup:"backup"};
 const permTab=(col,r)=>col==="txns"?(TX_TAB[typeof r==="string"?r:r&&r.kind]||"daily"):col==="reports"?"site":col;
 const can=(tab,act)=>PERM.admin||!!(PERM.perms[tab]&&PERM.perms[tab][act]);
 function canDo(col,r,act){if(PERM.admin)return true;if(PERM.approval&&(col==="txns"||col==="reports")&&r&&typeof r==="object"&&!r.pending)return false;return can(permTab(col,r),act)}
@@ -881,6 +884,7 @@ const IC={
   parties:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   accounts:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   balance:'<path d="M12 3v18M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+  journal:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.5 10h7M8.5 14h7M8.5 18h4"/>',
   compare:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
   ledger:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7M9 11h5"/>',
   statement:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
@@ -920,7 +924,7 @@ function emptyBox(ic,title,text,btn){return `<div class="empty"><span class="e-i
 function renderNav(){
   let g="",h="";
   VIEWS.filter(v=>viewOk(v.id)).forEach(v=>{if(v.group!==g){g=v.group;h+=`<div class="nav-group">${esc(g)}</div>`}
-    const c=v.col?S.data[v.col].length:(v.id==="daily"?S.data.txns.length:"");
+    const c=v.id==="site"?S.data.reports.filter(r=>r.kind!=="journal").length:v.id==="journal"?S.data.reports.filter(r=>r.kind==="journal").length:v.col?S.data[v.col].length:(v.id==="daily"?S.data.txns.length:"");
     h+=`<button data-view="${v.id}" aria-label="${esc(v.label)}" ${S.view===v.id?'aria-current="page"':""}>${I(v.id)}<span class="lbl">${esc(v.label)}</span>${c?`<span class="count num">${c}</span>`:""}</button>`});
   if(window.sanamLogout)h+=`<button data-act="logout" aria-label="تسجيل خروج"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="lbl">تسجيل خروج</span></button>`;
   $("#nav").innerHTML=h;
@@ -1130,15 +1134,65 @@ const progBar=(p,big)=>p==null?`<span class="muted" style="font-size:12.5px">ل�
 function viewProjects(){
   const rows=sortByName(S.data.projects);
   return banner()+pageH("كل مشروع بنسبة إنجازه من آخر تقرير موقع، وتكلفته ومستخلصاته.",addBtn("projects","مشروع جديد"))+
-  (rows.length?`<div class="pcards">${rows.map(p=>{const s=projectStats(p.id),cv=N(p.contractValue),pg=projectProgress(p.id),ph=projectPhoto(p.id),nr=S.data.reports.filter(r=>r.projectId===p.id).length;
+  (rows.length?`<div class="pcards">${rows.map(p=>{const s=projectStats(p.id),cv=N(p.contractValue),pg=projectProgress(p.id),ph=projectPhoto(p.id),nr=S.data.reports.filter(r=>r.projectId===p.id&&r.kind!=="journal").length;
     return `<div class="card pcard"><div class="pc-img" ${ph?`style="background-image:url('${esc(ph)}')"`:""}>${ph?"":I("projects")}<span class="pill ${p.status==="active"?"t-green":p.status==="paused"?"t-amber":""}">${STATUS[p.status]||"—"}</span></div>
      <div class="pc-b"><b class="pc-t">${esc(p.name)}</b><span class="muted" style="font-size:12.5px">${esc([p.clientId?nameOf("parties",p.clientId):"",p.location].filter(Boolean).join(" · ")||"—")}</span>
      ${progBar(pg)}
      <div class="pc-rows"><div>${I("site")}<span>تقارير الموقع</span><b class="num">${nr}</b></div><div>${I("cart")}<span>المشتريات</span><b class="num">${money(s.materials)}</b></div><div>${I("statement")}<span>المستخلصات</span><b class="num">${money(s.revenue)}</b></div><div>${I("truck")}<span>التكاليف</span><b class="num">${money(s.cost)}</b></div>${cv?`<div>${I("accounts")}<span>قيمة العقد</span><b class="num">${money(cv)}</b></div>`:""}</div>
      <div class="row pc-a"><button class="btn small" data-act="site-of" data-id="${p.id}">${I("site")}تقارير الموقع</button>${canW()?`${ED("projects",p.id)}`:""}</div></div></div>`}).join("")}</div>`:`<div class="card">${emptyBox("projects","مفيش مشاريع لسه","ضيف أول مشروع بقيمة عقده",addBtn("projects","مشروع جديد"))}</div>`);
 }
+/* ---------- engineer's daily journal (like Dragon's site engineer log; no effect on accounts) ---------- */
+const J_EXEC=["حفر","ردم","خرسانة عادية","خرسانة مسلحة","حدادة مسلح","نجارة مسلح","مباني","محارة","عزل","بلاط ورخام","سباكة","كهرباء","نجارة وأبواب","ألوميتال","دهانات","تشطيبات","أخرى"];
+const J_FLOORS=["أساسات","بدروم","أرضي","أول","ثاني","ثالث","رابع","خامس","سادس","سابع","ثامن","تاسع","عاشر","روف","سور وموقع عام"];
+const J_UNITS=["طن","كيس","م3","م2","متر طولي","عدد","لتر","شيكارة","رول","نقلة","برميل"];
+function jItems(){const s=new Set();S.data.txns.forEach(t=>(t.lines||[]).forEach(l=>l.name&&s.add(l.name)));S.data.reports.forEach(r=>(r.supplies||[]).forEach(x=>x.item&&s.add(x.item)));return [...s].sort((a,b)=>a.localeCompare(b,"ar"))}
+function jSupHTML(x){return `<div class="line jl"><input class="j-item" list="j-items" placeholder="الصنف (أسمنت، حديد…)" value="${esc(x.item||"")}"><select class="j-sup">${opt(sortByName(S.data.parties.filter(p=>p.kind!=="client")).map(p=>[p.id,p.name]),x.supplierId,"المورد")}</select><input class="j-qty" type="number" step="any" inputmode="decimal" placeholder="الكمية" value="${esc(x.qty??"")}"><input class="j-unit" list="j-units" placeholder="الوحدة" value="${esc(x.unit||"")}"><button type="button" class="icon-btn del" data-act="del-jl" aria-label="حذف">${I("trash")}</button></div>`}
+function jExeHTML(x){return `<div class="line jl jx"><select class="j-item">${opt(J_EXEC.map(v=>[v,v]),x.item,"البند")}</select><select class="j-floor">${opt(J_FLOORS.map(v=>[v,v]),x.floor,"الدور")}</select><input class="j-w" type="number" min="0" inputmode="numeric" placeholder="عمال" title="عدد العمال" value="${esc(x.workers||"")}"><input class="j-c" type="number" min="0" inputmode="numeric" placeholder="صنايعية" title="عدد الصنايعية" value="${esc(x.crafts||"")}"><input class="j-n" placeholder="ملاحظات" value="${esc(x.notes||"")}"><button type="button" class="icon-btn del" data-act="del-jl" aria-label="حذف">${I("trash")}</button></div>`}
+function journalForm(r){
+  const sup=r.supplies&&r.supplies.length?r.supplies:[{}],exe=r.exec&&r.exec.length?r.exec:[{}];
+  return fld("التاريخ",inp("date",r.date||today(),"date"),{req:1})+fld("المشروع / الموقع",sel("projectId",projects(),r.projectId||S.f.jProject||S.f.siteProject,"اختار المشروع"),{req:1})+
+   `<datalist id="j-items">${jItems().map(n=>`<option value="${esc(n)}">`).join("")}</datalist><datalist id="j-units">${J_UNITS.map(n=>`<option value="${n}">`).join("")}</datalist>`+
+   `<div class="lines"><div class="lines-h"><span>📦 توريدات وصلت الموقع</span><button type="button" class="btn small" data-act="add-jsup">${I("plus")}صنف</button></div><div id="m-jsup" class="stack" style="gap:8px">${sup.map(jSupHTML).join("")}</div></div>`+
+   `<div class="lines"><div class="lines-h"><span>🏗️ الموقف التنفيذي</span><button type="button" class="btn small" data-act="add-jexe">${I("plus")}بند</button></div><div id="m-jexe" class="stack" style="gap:8px">${exe.map(jExeHTML).join("")}</div></div>`+
+   fld("📋 طلبيات",`<textarea id="m-orders" rows="2" placeholder="سطر لكل طلب…">${esc(r.orders||"")}</textarea>`,{full:1})+
+   fld("💰 مصروفات اليوم (للتسجيل بس)",`<textarea id="m-expenses" rows="2" placeholder="مثال: بنزين عربية - 200">${esc(r.expenses||"")}</textarea>`,{full:1})+
+   fld("📝 ملاحظات",`<textarea id="m-notes" rows="2" placeholder="سطر لكل ملاحظة…">${esc(r.notes||"")}</textarea>`,{full:1})+
+   fld("حضور (الساعة)",inp("timeIn",r.timeIn,"time"))+fld("انصراف (الساعة)",inp("timeOut",r.timeOut,"time"))+
+   fld("المهندس المسؤول",sel("engineerId",sortByName(S.data.employees).map(e=>[e.id,e.name]),r.engineerId,"—"))+fld("أو اكتب اسمه",inp("engineerName",r.engineerName,"text",'placeholder="لو مش من الموظفين"'));
+}
+const jEng=r=>r.engineerId?nameOf("employees",r.engineerId):(r.engineerName||"");
+const jExpTotal=r=>(r.expenses||"").split("\n").reduce((a,l)=>{const m=l.match(/(\d[\d,.]*)\s*$/);return a+(m?N(m[1].replace(/,/g,"")):0)},0);
+function jRows(){const pf=S.f.jProject;return S.data.reports.filter(r=>r.kind==="journal"&&(!pf||r.projectId===pf)&&inRange(r.date||"")).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0))}
+function jSum(rows){const sup={},exe={};let w=0,c=0;
+  rows.forEach(r=>{(r.supplies||[]).forEach(x=>{const k=x.item+"|"+(x.unit||"");sup[k]=sup[k]||{item:x.item,unit:x.unit||"",qty:0};sup[k].qty+=N(x.qty)});
+    (r.exec||[]).forEach(x=>{const e=exe[x.item]=exe[x.item]||{item:x.item,days:new Set(),w:0,c:0,floors:new Set()};e.days.add(r.date);e.w+=N(x.workers);e.c+=N(x.crafts);if(x.floor)e.floors.add(x.floor);w+=N(x.workers);c+=N(x.crafts)})});
+  return {n:rows.length,w,c,exp:rows.reduce((a,r)=>a+jExpTotal(r),0),sup:Object.values(sup).sort((a,b)=>b.qty-a.qty),exe:Object.values(exe).map(e=>({...e,days:e.days.size,floors:[...e.floors].join("، ")}))}}
+function jSumTables(m){return `<table><thead><tr><th>الصنف</th><th>الوحدة</th><th class="n">إجمالي الكمية</th></tr></thead><tbody>${m.sup.length?m.sup.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.unit)}</td><td class="n num">${money(x.qty)}</td></tr>`).join(""):`<tr><td colspan="3" class="muted">مفيش توريدات</td></tr>`}</tbody></table>
+  <table style="margin-top:12px"><thead><tr><th>البند</th><th class="n">أيام شغل</th><th class="n">عمال</th><th class="n">صنايعية</th><th>الأدوار</th></tr></thead><tbody>${m.exe.length?m.exe.map(x=>`<tr><td>${esc(x.item)}</td><td class="n num">${x.days}</td><td class="n num">${money(x.w)}</td><td class="n num">${money(x.c)}</td><td>${esc(x.floors)}</td></tr>`).join(""):`<tr><td colspan="5" class="muted">مفيش أعمال تنفيذية</td></tr>`}</tbody></table>`}
+function viewJournal(){
+  const rows=jRows(),m=jSum(rows),pf=S.f.jProject;
+  return banner()+pageH("يومية مهندس الموقع: التوريدات، والموقف التنفيذي بالعمالة، والطلبيات، والمصروفات. للتسجيل والطباعة بس، مالهاش تأثير على الحسابات.",addBtn("reports","يومية جديدة","journal"))+
+  dateFilters(projSelect("f-jProject",pf,"كل المشاريع"))+
+  `<div class="kpis"><div class="card kpi"><div class="kpi-top"><span class="kpi-ic t-blue">${I("journal")}</span><div><div class="l">عدد اليوميات</div><div class="v"><span class="num">${m.n}</span></div></div></div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-ic t-violet">${I("employees")}</span><div><div class="l">إجمالي العمال</div><div class="v"><span class="num">${money(m.w)}</span></div></div></div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-ic t-amber">${I("employees")}</span><div><div class="l">إجمالي الصنايعية</div><div class="v"><span class="num">${money(m.c)}</span></div></div></div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-ic t-red">${I("cart")}</span><div><div class="l">مصروفات مسجلة</div><div class="v">${Mc(m.exp)}</div></div></div></div></div>`+
+  (rows.length?`<div class="card"><div class="tbl-top"><h2>سجل اليوميات</h2></div><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>المشروع</th><th>المهندس</th><th class="n">توريدات</th><th class="n">بنود</th><th class="n">عمال / صنايعية</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td class="num" data-l="التاريخ">${fmtDate(r.date)}</td><td data-l="اليوم">${dayName(r.date)}</td><td data-l="المشروع"><b>${esc(nameOf("projects",r.projectId))}</b></td><td data-l="المهندس">${esc(jEng(r)||"—")}</td><td class="n num" data-l="توريدات">${(r.supplies||[]).length}</td><td class="n num" data-l="بنود">${(r.exec||[]).length}</td><td class="n num" data-l="عمال / صنايعية">${(r.exec||[]).reduce((a,x)=>a+N(x.workers),0)} / ${(r.exec||[]).reduce((a,x)=>a+N(x.crafts),0)}</td><td class="acts"><div class="row" style="flex-wrap:nowrap;gap:6px">${printBtns("rep",r.id,1)}${ED("reports",r.id)}</div></td></tr>`).join("")}</tbody></table></div></div>
+  <div class="card"><div class="tbl-top"><h2>📊 الموقف التنفيذي عن الفترة</h2><div class="row">${printBtns("jsum")}</div></div><div class="tbl-wrap">${jSumTables(m)}</div></div>`
+  :`<div class="card">${emptyBox("journal","مفيش يوميات","سجّل أول يومية للمهندس من زرار «يومية جديدة»")}</div>`);
+}
+function jrSpec(r){const p=byId("projects",r.projectId);const lines=t=>(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  const info=[["التاريخ",`${fmtDate(r.date)} (${dayName(r.date)})`],["المشروع / الموقع",p?p.name:"—"],jEng(r)?["المهندس المسؤول",jEng(r)]:null,r.timeIn||r.timeOut?["الحضور والانصراف",(r.timeIn||"—")+" ← "+(r.timeOut||"—")]:null].filter(Boolean);
+  const box=(t,a)=>a.length?`<table style="margin-top:10px"><thead><tr><th>${t}</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x)}</td></tr>`).join("")}</tbody></table>`:"";
+  const html=`<div class="ps-info">${info.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join("")}</div>
+   ${(r.supplies||[]).length?`<table><thead><tr><th>#</th><th>📦 الصنف</th><th>المورد</th><th class="n">الكمية</th><th>الوحدة</th></tr></thead><tbody>${r.supplies.map((x,i)=>`<tr><td class="num">${i+1}</td><td>${esc(x.item)}</td><td>${esc(x.supplierId?nameOf("parties",x.supplierId):"")}</td><td class="n num">${money(x.qty)}</td><td>${esc(x.unit||"")}</td></tr>`).join("")}</tbody></table>`:""}
+   ${(r.exec||[]).length?`<table style="margin-top:10px"><thead><tr><th>🏗️ البند</th><th>الدور</th><th class="n">عمال</th><th class="n">صنايعية</th><th>ملاحظات</th></tr></thead><tbody>${r.exec.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.floor||"")}</td><td class="n num">${N(x.workers)}</td><td class="n num">${N(x.crafts)}</td><td>${esc(x.notes||"")}</td></tr>`).join("")}</tbody></table>`:""}
+   ${box("📋 طلبيات",lines(r.orders))}${box("💰 مصروفات اليوم",lines(r.expenses))}${box("📝 ملاحظات",lines(r.notes))}`;
+  return {title:"يومية مهندس الموقع",meta:p?p.name:"",html,sign:["مهندس الموقع","مدير المشروع","المكتب الفني"],filename:"يومية مهندس "+(p?p.name.replace(/^مثال:\s*/,""):"")+" "+(r.date||today())}}
+function jsumSpec(){const m=jSum(jRows()),pf=S.f.jProject;
+  return {title:"الموقف التنفيذي عن الفترة",meta:(pf?nameOf("projects",pf)+" · ":"")+periodText(),html:`<div class="ps-sum"><div><small>عدد اليوميات</small><b class="num">${m.n}</b></div><div><small>إجمالي العمال</small><b class="num">${money(m.w)}</b></div><div><small>إجمالي الصنايعية</small><b class="num">${money(m.c)}</b></div></div><div class="ps-tbl">${jSumTables(m)}</div>`,filename:"الموقف التنفيذي "+today()}}
 function viewSite(){
-  const pf=S.f.siteProject;const rows=S.data.reports.filter(r=>(!pf||r.projectId===pf)&&inRange(r.date||"")).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
+  const pf=S.f.siteProject;const rows=S.data.reports.filter(r=>r.kind!=="journal"&&(!pf||r.projectId===pf)&&inRange(r.date||"")).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
   return banner()+pageH("يومية الموقع: الشغل اللي اتعمل، ونسبة الإنجاز، والعمالة، والمواد، والصور. مالهاش تأثير على الحسابات.",addBtn("reports","تقرير موقع جديد"))+
   dateFilters(projSelect("f-siteProject",pf,"كل المشاريع"))+
   (rows.length?`<div class="stack">${rows.map(r=>`<div class="card rep"><div class="rep-h"><div class="who"><span class="ava t-${toneOf(nameOf("projects",r.projectId))}">${I("site")}</span><span><b>${esc(nameOf("projects",r.projectId))}</b><small>${dayName(r.date)} ${fmtDate(r.date)}${r.engineerId?" · "+esc(nameOf("employees",r.engineerId)):""}</small></span></div><div class="row" style="gap:6px;margin-inline-start:auto">${printBtns("rep",r.id,1)}${canW()?`${ED("reports",r.id)}`:""}</div></div>
@@ -1423,7 +1477,7 @@ function reportSpec(kind){
   const t=tbl.cloneNode(true);t.querySelectorAll(".acts").forEach(x=>x.remove());t.querySelectorAll("thead th:last-child:empty").forEach(x=>x.remove());t.querySelectorAll("td[data-l]").forEach(x=>x.removeAttribute("data-l"));
   return {title:titles[kind],meta:kind==="payroll"?"":kind==="balance"?"في "+fmtDate(S.f.bsDate||today()):periodText(),html:`<div class="ps-tbl">${t.outerHTML}</div>`,filename:titles[kind]+" "+today()};
 }
-function sheetFor(kind,id){if(kind==="rep"){const r=byId("reports",id);return r?repSpec(r):null}if(kind==="doc"){const t=byId("txns",id);return t?docSpec(t):null}return reportSpec(kind)}
+function sheetFor(kind,id){if(kind==="rep"){const r=byId("reports",id);return r?(r.kind==="journal"?jrSpec(r):repSpec(r)):null}if(kind==="jsum")return jsumSpec();if(kind==="doc"){const t=byId("txns",id);return t?docSpec(t):null}return reportSpec(kind)}
 /* paired buttons used on every printable screen */
 function printBtns(kind,id,small){const d=id?` data-id="${id}"`:"";return small?`<button class="icon-btn" data-act="pdf-${kind}"${d} aria-label="طباعة" title="طباعة / PDF">${I("printer")}</button><button class="icon-btn wa-i" data-act="wa-${kind}"${d} aria-label="مشاركة واتس" title="مشاركة واتس (صورة)">${I("whatsapp")}</button>`:
   `<button class="btn primary" data-act="pdf-${kind}"${d}>${I("printer")}طباعة / PDF</button><button class="btn wa" data-act="wa-${kind}"${d}>${I("whatsapp")}مشاركة واتس</button>`}
@@ -1565,7 +1619,7 @@ function pendingCard(){
   if(!rows.length)return "";
   const who=id=>{const m=(S.members||[]).find(x=>x.user_id===id);return m?m.username:""};
   return `<div class="card" style="border:2px solid #e8b04a;margin-bottom:16px"><div class="tbl-top"><b>${I("sparkle")} ${PERM.admin?"حركات مستنية موافقتك":"حركاتك اللي مستنية موافقة المدير"} (<span class="num">${rows.length}</span>)</b></div><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المشروع</th><th class="n">المبلغ</th>${PERM.admin?"<th>سجّلها</th>":""}<th></th></tr></thead><tbody>${rows.map(({col,r})=>`<tr>
-    <td class="num muted">${esc(r.date||"")}</td><td>${col==="txns"?txPill(r.kind):`<span class="pill t-green">${I("site")}تقرير موقع</span>`}</td><td>${esc(r.projectId?nameOf("projects",r.projectId):"—")}</td>
+    <td class="num muted">${esc(r.date||"")}</td><td>${col==="txns"?txPill(r.kind):(r.kind==="journal"?`<span class="pill t-blue">${I("journal")}يومية مهندس</span>`:`<span class="pill t-green">${I("site")}تقرير موقع</span>`)}</td><td>${esc(r.projectId?nameOf("projects",r.projectId):"—")}</td>
     <td class="n">${col==="txns"?Mc(txAmount(r)):"—"}</td>${PERM.admin?`<td>${esc(who(r.byUser))}</td>`:""}
     <td class="acts"><div class="row" style="flex-wrap:nowrap;gap:6px">${PERM.admin?`<button class="btn small primary" data-act="approve" data-col="${col}" data-id="${r.id}">${I("check")}موافقة</button><button class="btn small danger" data-act="reject" data-col="${col}" data-id="${r.id}">${I("x")}رفض</button>`:ED(col,r.id)}</div></td></tr>`).join("")}</tbody></table></div></div>`;
 }
@@ -1739,7 +1793,7 @@ document.addEventListener("submit",async e=>{
   catch(x){btn.disabled=false;err.textContent=x.message||"ماتحفظش"}
 });
 
-const RENDER={site:viewSite,home:viewDash,dash:viewDash,employees:viewEmployees,payroll:viewPayroll,income:viewIncome,balance:viewBalance,dash:viewDash,daily:viewDaily,projects:viewProjects,parties:viewParties,accounts:viewAccounts,compare:viewCompare,ledger:viewLedger,statement:viewStatement,backup:viewBackup,users:viewUsers,owner:viewOwner};
+const RENDER={site:viewSite,journal:viewJournal,home:viewDash,dash:viewDash,employees:viewEmployees,payroll:viewPayroll,income:viewIncome,balance:viewBalance,dash:viewDash,daily:viewDaily,projects:viewProjects,parties:viewParties,accounts:viewAccounts,compare:viewCompare,ledger:viewLedger,statement:viewStatement,backup:viewBackup,users:viewUsers,owner:viewOwner};
 function render(){
   if(S.mode==="loading")return;
   renderNav();
@@ -1783,7 +1837,7 @@ function sel(id,options,val,ph){return `<select id="m-${id}">${opt(options,val,p
 function formHTML(col,r){
   if(col==="projects")return fld("اسم المشروع",inp("name",r.name),{req:1})+fld("العميل",sel("clientId",parties(["client"]),r.clientId,"بدون"))+fld("قيمة العقد",inp("contractValue",r.contractValue,"number"))+fld("الحالة",sel("status",Object.entries(STATUS),r.status||"active"))+fld("تاريخ البدء",inp("startDate",r.startDate,"date"))+fld("الموقع",inp("location",r.location))+fld("ملاحظات",`<textarea id="m-notes" rows="2">${esc(r.notes||"")}</textarea>`,{full:1});
   if(col==="parties")return fld("النوع",sel("kind",Object.entries(PARTY_KINDS),r.kind||"supplier"),{req:1})+fld("الاسم",inp("name",r.name),{req:1})+fld("التليفون",inp("phone",r.phone,"tel"))+fld("ملاحظات",inp("notes",r.notes));
-  if(col==="reports")return reportForm(r);
+  if(col==="reports")return r.kind==="journal"?journalForm(r):reportForm(r);
   if(col==="employees")return fld("اسم الموظف",inp("name",r.name),{req:1})+fld("الوظيفة",inp("job",r.job,"text",'placeholder="مهندس موقع، محاسب، سواق…"'))+fld("المرتب الشهري",inp("salary",r.salary,"number"),{req:1})+fld("المشروع الأساسي",sel("projectId",projects(),r.projectId,"إداري (بدون مشروع)"))+fld("التليفون",inp("phone",r.phone,"tel"))+fld("تاريخ التعيين",inp("startDate",r.startDate,"date"))+fld("الحالة",sel("active",[["yes","على رأس العمل"],["no","ساب الشغل"]],r.active===false?"no":"yes"));
   if(col==="accounts")return fld("اسم الحساب",inp("name",r.name,"text",'placeholder="الخزنة الرئيسية"'),{req:1})+fld("النوع",sel("kind",Object.entries(ACC_KINDS),r.kind||"cash"))+fld("الرصيد الافتتاحي",inp("opening",r.opening,"number"));
   const k=r.kind;const date=fld("التاريخ",inp("date",r.date||today(),"date"),{req:1});const note=fld("ملاحظات",inp("note",r.note),{full:k!=="invoice"});
@@ -1819,8 +1873,8 @@ function openForm(col,rec,kind){
   const r=rec?{...rec}:{kind};if(!rec&&kind)r.kind=kind;
   if(col==="txns"&&["invoice","expense","collection","payment","transfer","salary","advance"].includes(r.kind)&&!S.data.accounts.length){toast("ضيف خزنة الأول من «الخزن والبنوك»");if(!["invoice"].includes(r.kind))return}
   modalCtx={col,rec:r};
-  const title=(rec?"تعديل ":"")+(col==="txns"?TX[r.kind].label:col==="projects"?"مشروع":col==="parties"?"مورد أو عميل أو مقاول":col==="employees"?"موظف":col==="reports"?"تقرير موقع يومي":"خزنة أو بنك");
-  const hm=col==="txns"?TXS[r.kind]:{projects:{ic:"projects",tone:"blue"},parties:{ic:"parties",tone:"green"},accounts:{ic:"accounts",tone:"amber"},employees:{ic:"employees",tone:"violet"},reports:{ic:"site",tone:"green"}}[col];
+  const title=(rec?"تعديل ":"")+(col==="txns"?TX[r.kind].label:col==="projects"?"مشروع":col==="parties"?"مورد أو عميل أو مقاول":col==="employees"?"موظف":col==="reports"?(r.kind==="journal"?"يومية مهندس الموقع":"تقرير موقع يومي"):"خزنة أو بنك");
+  const hm=col==="txns"?TXS[r.kind]:{projects:{ic:"projects",tone:"blue"},parties:{ic:"parties",tone:"green"},accounts:{ic:"accounts",tone:"amber"},employees:{ic:"employees",tone:"violet"},reports:r.kind==="journal"?{ic:"journal",tone:"blue"}:{ic:"site",tone:"green"}}[col];
   $("#modalRoot").innerHTML=`<div class="scrim" data-act="close-scrim"><form class="modal" id="mform" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-h"><span class="kpi-ic t-${hm.tone}" style="width:40px;height:40px">${I(hm.ic)}</span><h3>${esc(title)}</h3><button type="button" class="icon-btn" data-act="close" aria-label="إغلاق">${I("x")}</button></div><div class="modal-b"><div class="form">${formHTML(col,r)}</div><div class="err" id="m-err"></div></div><div class="modal-f"><button class="btn primary" type="submit">${I("check")}حفظ</button><button class="btn" type="button" data-act="close">إلغاء</button></div></form></div>`;
   updInvoice();const first=$("#mform input,#mform select");first&&first.focus();
 }
@@ -1831,7 +1885,11 @@ function readForm(){
   const need=(id,msg)=>{if(!out[id])throw msg};
   if(col==="projects"){set("name","clientId","status","startDate","location","notes");out.contractValue=N(v("contractValue"));need("name","اكتب اسم المشروع")}
   if(col==="parties"){set("kind","name","phone","notes");need("name","اكتب الاسم")}
-  if(col==="reports"){set("date","projectId","engineerId","weather","notes");out.work=($("#m-work").value||"").trim();const pv=v("progress");out.progress=pv===""?"":Math.max(0,Math.min(100,N(pv)));out.workers=v("workers")===""?"":N(v("workers"));
+  if(col==="reports"&&rec.kind==="journal"){set("date","projectId","engineerId","engineerName","timeIn","timeOut");["orders","expenses","notes"].forEach(k=>out[k]=($("#m-"+k).value||"").trim());
+    out.supplies=[...document.querySelectorAll("#m-jsup .jl")].map(l=>({item:l.querySelector(".j-item").value.trim(),supplierId:l.querySelector(".j-sup").value,qty:N(l.querySelector(".j-qty").value),unit:l.querySelector(".j-unit").value.trim()})).filter(x=>x.item);
+    out.exec=[...document.querySelectorAll("#m-jexe .jl")].map(l=>({item:l.querySelector(".j-item").value.trim(),floor:l.querySelector(".j-floor").value,workers:N(l.querySelector(".j-w").value),crafts:N(l.querySelector(".j-c").value),notes:l.querySelector(".j-n").value.trim()})).filter(x=>x.item);
+    need("date","اختار التاريخ");need("projectId","اختار المشروع");if(!out.supplies.length&&!out.exec.length&&!out.orders&&!out.expenses&&!out.notes)throw "سجّل توريد أو بند تنفيذي أو ملاحظة";}
+  else if(col==="reports"){set("date","projectId","engineerId","weather","notes");out.work=($("#m-work").value||"").trim();const pv=v("progress");out.progress=pv===""?"":Math.max(0,Math.min(100,N(pv)));out.workers=v("workers")===""?"":N(v("workers"));
     out.materials=[...document.querySelectorAll("#m-mats .mat")].map(l=>({name:l.querySelector(".mt-name").value.trim(),qty:N(l.querySelector(".mt-qty").value),unit:l.querySelector(".mt-unit").value.trim()})).filter(m=>m.name);
     out.photos=rec.photos||[];need("date","اختار التاريخ");need("projectId","اختار المشروع");if(!out.work&&out.progress===""&&!out.photos.length)throw "اكتب الأعمال المنفذة أو نسبة الإنجاز";}
   if(col==="employees"){set("name","job","projectId","phone","startDate");out.salary=N(v("salary"));out.active=v("active")!=="no";need("name","اكتب اسم الموظف");if(!(out.salary>0))throw "اكتب المرتب الشهري"}
@@ -1857,7 +1915,7 @@ function readForm(){
 function confirmDelete(col,id){
   const r=byId(col,id);if(!r)return;
   const used=col==="txns"||col==="reports"?0:S.data.txns.filter(t=>t.projectId===id||t.partyId===id||t.accountId===id||t.toAccountId===id||t.employeeId===id).length;
-  const label=col==="txns"?(TX[r.kind]?.label+" بتاريخ "+(r.date||"")+" بمبلغ "+money(txAmount(r))):col==="reports"?"تقرير موقع "+nameOf("projects",r.projectId)+" بتاريخ "+fmtDate(r.date):r.name;
+  const label=col==="txns"?(TX[r.kind]?.label+" بتاريخ "+(r.date||"")+" بمبلغ "+money(txAmount(r))):col==="reports"?(r.kind==="journal"?"يومية مهندس ":"تقرير موقع ")+nameOf("projects",r.projectId)+" بتاريخ "+fmtDate(r.date):r.name;
   $("#modalRoot").innerHTML=`<div class="scrim" data-act="close-scrim"><div class="modal" role="dialog" aria-modal="true" style="width:min(460px,100%)"><div class="modal-h"><span class="kpi-ic t-red" style="width:40px;height:40px">${I("trash")}</span><h3>حذف ${esc(label)}؟</h3></div><div class="modal-b"><p style="margin:0">${used?`<b class="neg">تنبيه:</b> فيه ${used} حركة مربوطة بالسجل ده، وهتفضل موجودة بس من غير اسمه.`:"الحذف مش هيترجع."}</p></div><div class="modal-f"><button class="btn danger solid" data-act="do-del" data-col="${col}" data-id="${id}">نعم، احذف</button><button class="btn" data-act="close">إلغاء</button></div></div></div>`;
 }
 
@@ -2038,7 +2096,7 @@ async function exportXlsx(){
 
   /* ---- site reports ---- */
   const rw=sheet("تقارير الموقع",[["التاريخ","d",12,DATE],["المشروع","p",20],["نسبة الإنجاز","pg",11,"0%"],["العمالة","w",9],["مهندس الموقع","en",16],["الطقس","we",11],["الأعمال المنفذة","wk",40],["المواد المستخدمة","mt",30],["ملاحظات ومشاكل","nt",28],["صور","ph",30]]);
-  [...S.data.reports].sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(r=>rw.addRow({d:dt(r.date),p:P(r.projectId),pg:r.progress===""||r.progress==null?null:N(r.progress)/100,w:N(r.workers)||null,en:EM(r.engineerId),we:r.weather||"",wk:r.work||"",mt:(r.materials||[]).filter(m=>m.name).map(m=>`${m.name} ${m.qty||""} ${m.unit||""}`.trim()).join("، "),nt:r.notes||"",ph:(r.photos||[]).filter(u=>/^https?:/.test(u)).join(" ")}));
+  [...S.data.reports].filter(r=>r.kind!=="journal").sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(r=>rw.addRow({d:dt(r.date),p:P(r.projectId),pg:r.progress===""||r.progress==null?null:N(r.progress)/100,w:N(r.workers)||null,en:EM(r.engineerId),we:r.weather||"",wk:r.work||"",mt:(r.materials||[]).filter(m=>m.name).map(m=>`${m.name} ${m.qty||""} ${m.unit||""}`.trim()).join("، "),nt:r.notes||"",ph:(r.photos||[]).filter(u=>/^https?:/.test(u)).join(" ")}));
   ["wk","mt","nt"].forEach(k=>rw.getColumn(k).alignment={wrapText:true,vertical:"top"});
 
   wb.worksheets.forEach(w=>{w.pageSetup={orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
@@ -2146,6 +2204,9 @@ document.addEventListener("click",e=>{
   if(a==="close-nav"){closeNav();return}
   if(a==="close-scrim"){if(e.target===b)closeModal();return}
   if(a==="close"){closeModal();return}
+  if(a==="add-jsup"){$("#m-jsup").insertAdjacentHTML("beforeend",jSupHTML({}));return}
+  if(a==="add-jexe"){$("#m-jexe").insertAdjacentHTML("beforeend",jExeHTML({}));return}
+  if(a==="del-jl"){b.closest(".jl").remove();return}
   if(a==="add-mat"){$("#m-mats").insertAdjacentHTML("beforeend",matHTML({name:"",qty:"",unit:""}));$("#m-mats .mat:last-child input").focus();return}
   if(a==="del-mat"){if(document.querySelectorAll("#m-mats .mat").length>1)b.closest(".mat").remove();else b.closest(".mat").querySelectorAll("input").forEach(x=>x.value="");return}
   if(a==="del-photo"){const rec=modalCtx.rec;rec.photos.splice(+ds.i,1);$("#m-thumbs").innerHTML=thumbsHTML(rec.photos);return}
